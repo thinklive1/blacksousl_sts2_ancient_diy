@@ -41,26 +41,20 @@ public sealed class BloodOathTests : IDisposable
 
     public void Dispose() => _harmony.UnpatchAll(_harmony.Id);
 
-    [Theory]
-    [InlineData(0, 20, 0, 0)]
-    [InlineData(12, 8, 12, 1)]
-    [InlineData(25, 0, 20, 0)]
-    public async Task PlayingUsesCurrentDoomWithoutConsumingItOrChangingMaxHp(int doom, int hp, int refund, int blockCalls)
+    [Fact]
+    public void UpgradeIncreasesEnergyFromTwoToThreeWithoutReducingCost()
     {
-        var owner = CreatePlayer();
-        var power = (DoomPower)RuntimeHelpers.GetUninitializedObject(typeof(DoomPower));
-        AccessTools.Field(typeof(PowerModel), "_amount").SetValue(power, doom);
-        ((List<PowerModel>)owner.Creature.Powers).Add(power);
-        await (Task)AccessTools.Method(typeof(BloodOathCard), "OnPlay")
-            .Invoke(owner.Card, [new ThrowingPlayerChoiceContext(), null])!;
-        Assert.Equal(doom, power.Amount);
-        Assert.Equal(40, owner.Creature.MaxHp);
-        Assert.Equal(hp, owner.Creature.CurrentHp);
-        Assert.Equal(refund, owner.Power.Sts2Diy_HpToRestore);
-        Assert.Equal(blockCalls, _blocks.Count);
-        if (blockCalls > 0) Assert.Equal((decimal)doom, Assert.Single(_blocks));
-        if (doom == 0) Assert.Empty(_hpLosses);
-        else Assert.Equal(((decimal)doom, ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.Move), Assert.Single(_hpLosses));
+        var card = CreatePlayer().Card;
+        var vars = new MegaCrit.Sts2.Core.Localization.DynamicVars.DynamicVarSet(
+            (IEnumerable<MegaCrit.Sts2.Core.Localization.DynamicVars.DynamicVar>)AccessTools.Property(typeof(BloodOathCard), "CanonicalVars").GetValue(card)!);
+        AccessTools.Field(typeof(CardModel), "_dynamicVars").SetValue(card, vars);
+        vars.InitializeWithOwner(card);
+        AccessTools.Field(typeof(CardModel), "_energyCost").SetValue(card, new CardEnergyCost(card, 0, false));
+        Assert.Equal(2, vars.Energy.IntValue);
+        AccessTools.Method(typeof(BloodOathCard), "OnUpgrade").Invoke(card, null);
+        Assert.Equal(3, vars.Energy.IntValue);
+        Assert.Equal(0, card.EnergyCost.GetWithModifiers(CostModifiers.Local));
+        Assert.False(card.GainsBlock);
     }
 
     [Fact]
@@ -111,31 +105,26 @@ public sealed class BloodOathTests : IDisposable
     }
 
     [Fact]
-    public void PlayInstallsTheLedgerBeforeBloodlettingStyleHpLossAndGivesUnpoweredBlock()
+    public void PlayUsesCombatCreationAndNativeTransformBeforeGrantingEnergy()
     {
-        MethodInfo play = AccessTools.Method(typeof(BloodOathCard), "OnPlay");
-        var body = PatchProcessor.GetOriginalInstructions(AsyncBody(play)).ToList();
-        int ledger = body.FindIndex(i => i.operand is MethodInfo m && m.Name == "Apply"
-            && m.IsGenericMethod && m.GetGenericArguments().SequenceEqual([typeof(BloodOathRecoveryPower)]));
-        int damage = body.FindIndex(i => i.operand is MethodInfo m && m.DeclaringType == typeof(CreatureCmd)
-            && m.Name == nameof(CreatureCmd.Damage));
-        int block = body.FindIndex(i => i.operand is MethodInfo m && m.DeclaringType == typeof(CreatureCmd)
-            && m.Name == nameof(CreatureCmd.GainBlock));
-        Assert.True(ledger >= 0 && damage > ledger && block > damage);
-        Assert.Contains(body, i => i.operand is MethodInfo m && m.Name == "get_IsAlive");
+        var body = PatchProcessor.GetOriginalInstructions(AsyncBody(AccessTools.Method(typeof(BloodOathCard), "OnPlay")));
+        int select = body.FindIndex(i => i.operand is MethodInfo m && m.Name == "FromHand");
+        int create = body.FindIndex(i => i.operand is MethodInfo m && m.Name == "CreateCard");
+        int transform = body.FindIndex(i => i.operand is MethodInfo m && m.Name == "Transform");
+        int energy = body.FindIndex(i => i.operand is MethodInfo m && m.Name == "GainEnergy");
+        Assert.True(select >= 0 && create > select && transform > create && energy > transform);
+        Assert.Contains(body, i => i.operand is MethodInfo m && m.Name == "get_CombatCardGeneration");
+        Assert.Contains(body, i => i.operand is MethodInfo m && m.Name == "get_IsTransformable");
+        Assert.Contains(body, i => i.operand is MethodInfo m && m.Name == "get_IsOverOrEnding");
         Assert.DoesNotContain(body, i => i.operand is MethodInfo m
-            && m.Name is "SetCurrentHp" or "LoseMaxHp" or "ModifyAmount");
-        Assert.Contains(body, i => i.LoadsConstant((int)(ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.Move)));
-        Assert.Contains(body, i => i.LoadsConstant((int)ValueProp.Unpowered));
-        var upgrade = PatchProcessor.GetOriginalInstructions(AccessTools.Method(typeof(BloodOathCard), "OnUpgrade"));
-        Assert.Contains(upgrade, i => i.operand is MethodInfo m && m.Name == "UpgradeBy");
-        Assert.Contains(upgrade, i => i.LoadsConstant(-1));
+            && m.DeclaringType == typeof(CreatureCmd) && m.Name is "Damage" or "GainBlock" or "Heal");
+        Assert.DoesNotContain(body, i => i.operand is MethodInfo m && m.DeclaringType == typeof(PowerCmd));
     }
 
     [Theory]
     [InlineData("zhs", "血誓")]
     [InlineData("eng", "Blood Oath")]
-    public void LocalizedDescriptionsIncludeRecoveryAndItsLiveSavedValue(string language, string name)
+    public void LocalizedDescriptionsIncludeCurseEnergyAndLegacyRecovery(string language, string name)
     {
         DirectoryInfo? root = new(AppContext.BaseDirectory);
         while (root != null && !File.Exists(Path.Combine(root.FullName, "sts2diy.csproj"))) root = root.Parent;
@@ -144,8 +133,11 @@ public sealed class BloodOathTests : IDisposable
         using var cards = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "cards.json")));
         using var powers = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "powers.json")));
         Assert.Equal(name, cards.RootElement.GetProperty("STS2DIY_CARD_BLOOD_OATH_CARD.title").GetString());
-        Assert.Contains(language == "zhs" ? "战斗结束后恢复" : "At the end of combat, recover",
+        Assert.Contains(language == "zhs" ? "诅咒" : "Curse",
             cards.RootElement.GetProperty("STS2DIY_CARD_BLOOD_OATH_CARD.description").GetString());
+        Assert.Contains("{Energy:diff()}", cards.RootElement.GetProperty("STS2DIY_CARD_BLOOD_OATH_CARD.description").GetString());
+        Assert.DoesNotContain(language == "zhs" ? "失去" : "lose HP",
+            cards.RootElement.GetProperty("STS2DIY_CARD_BLOOD_OATH_CARD.description").GetString()!);
         Assert.Contains("{HpToRestore}", powers.RootElement
             .GetProperty("STS2DIY_POWER_BLOOD_OATH_RECOVERY_POWER.description").GetString());
         // Native dumb tooltips overwrite Amount; the saved debt uses a separate variable.

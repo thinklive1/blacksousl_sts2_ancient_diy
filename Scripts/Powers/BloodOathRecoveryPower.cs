@@ -13,7 +13,7 @@ using Sts2Diy.Scripts.Cards;
 
 namespace Sts2Diy.Scripts.Powers;
 
-/// <summary>Repays only this player's actual Blood Oath HP loss, once per combat.</summary>
+/// <summary>Retains repayment support for recovery debt already present in older combat saves.</summary>
 [RegisterPower]
 public sealed class BloodOathRecoveryPower : ModPowerTemplate
 {

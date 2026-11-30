@@ -11,15 +11,15 @@
   "OBLIVION_POWER.description": "Whenever the applier plays a card this turn, apply [gold]Doom[/gold] equal to 150% of the original amount ({Amount}) to this enemy and one third of the original amount to the applier. Round down.",
   "REAPER_FORM_POWER.description": "Whenever your Attacks deal damage, the original [gold]Doom[/gold] is damage dealt times {Amount}. Apply 150% of that amount to the target and one third to yourself. Round down.\nYou cannot die to [gold]Doom[/gold].",
   "STS2DIY_POWER_CALAMITY_RAIMENT_POWER.title": "Raiment of Doom",
-  "STS2DIY_POWER_CALAMITY_RAIMENT_POWER.description": "Every 4 times you apply [gold]Doom[/gold], gain [blue]{EnergyPerTrigger}[/blue] [gold]Energy[/gold]. Current progress: [blue]{DoomApplications}[/blue]/4.",
+  "STS2DIY_POWER_CALAMITY_RAIMENT_POWER.description": "Every fourth time you apply [gold]Doom[/gold], gain [blue]{EnergyPerTrigger}[/blue] [gold]Energy[/gold]. Current progress: [blue]{DoomApplications}[/blue]/4.",
   "STS2DIY_POWER_DEATH_LIFE_PACT_POWER.title": "Death and Life's Pact",
   "STS2DIY_POWER_DEATH_LIFE_PACT_POWER.description": "This turn, whenever you deal damage, [gold]Summon[/gold] [blue]{SummonAmount}[/blue]. Whenever [gold]Osty[/gold] deals damage, gain [blue]{BlockAmount}[/blue] [gold]Block[/gold].",
   "STS2DIY_POWER_SHARED_DOOM_TRANSFER_POWER.title": "Together Unto Death",
   "STS2DIY_POWER_SHARED_DOOM_TRANSFER_POWER.description": "At the start of your next turn, transfer all your [gold]Doom[/gold] to all enemies.{DoomProtection:cond:\nYou cannot die to [gold]Doom[/gold] this turn.|}",
   "STS2DIY_POWER_PARTNER_GUARD_POWER.title": "Partner",
-  "STS2DIY_POWER_PARTNER_GUARD_POWER.description": "While alive, [gold]Osty[/gold] absorbs the next [blue]{Amount}[/blue] attack hits against you in full, even if the damage exceeds his HP.",
+  "STS2DIY_POWER_PARTNER_GUARD_POWER.description": "While alive, [gold]Osty[/gold] fully absorbs the next [blue]{Amount}[/blue] {Amount:plural:hit|hits} from attacks against you, even if the damage exceeds his HP.",
   "STS2DIY_POWER_NO_SUMMON_POWER.title": "Cannot Summon",
-  "STS2DIY_POWER_NO_SUMMON_POWER.description": "You cannot [gold]Summon[/gold] until the end of your next [blue]{Amount}[/blue] turns.",
+  "STS2DIY_POWER_NO_SUMMON_POWER.description": "You cannot [gold]Summon[/gold]. Lose 1 stack at the end of each of your turns, including this one.\nStacks remaining: [blue]{Amount}[/blue].",
   "STS2DIY_POWER_BITTER_HATRED_POWER.title": "Endless Hatred",
   "STS2DIY_POWER_BITTER_HATRED_POWER.description": "After [gold]Osty[/gold] dies, it deals [blue]{Amount}[/blue]% more damage starting next turn. Stacks multiplicatively with deaths on consecutive turns. A turn without a death resets the bonus to one stack next turn.\nCurrent bonus: [blue]{BonusPercent}%[/blue].",
   "STS2DIY_POWER_BITTER_HATRED_RAGE_POWER.title": "Rage",
@@ -29,6 +29,5 @@
   "STS2DIY_POWER_DARK_RITUAL_POWER.title": "Dark Ritual",
   "STS2DIY_POWER_DARK_RITUAL_POWER.description": "At the start of your turn, lose 1 Max HP and [gold]Summon[/gold] [blue]{Amount}[/blue].",
   "STS2DIY_POWER_SOUL_PHANTOM_POWER.title": "Soul Phantom",
-  "STS2DIY_POWER_SOUL_PHANTOM_POWER.description": "{UpgradeSouls:cond:Your [gold]Souls[/gold] are upgraded this combat.\n|}Whenever you play a [gold]Soul[/gold], you may give up to [blue]{Amount}[/blue] cards in your draw pile [gold]Ethereal[/gold].",
-  "STS2DIY_POWER_SOUL_PHANTOM_POWER.selectionScreenPrompt": "Choose up to {Amount} cards to give Ethereal."
+  "STS2DIY_POWER_SOUL_PHANTOM_POWER.description": "{UpgradeSouls:cond:Your [gold]Souls[/gold] are upgraded this combat.\n|}Whenever you play a [gold]Soul[/gold], gain [blue]{Block}[/blue] [gold]Block[/gold]."
 }

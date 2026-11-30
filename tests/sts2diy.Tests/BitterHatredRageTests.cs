@@ -270,6 +270,16 @@ public sealed class BitterHatredRageTests : IDisposable
         Assert.Equal(int.MaxValue, (multiplier - 1m) * 100m);
     }
 
+    [Fact]
+    public void MissingDealerIsNotAnAbsentOsty()
+    {
+        var owner = CreatePlayer(50);
+        AccessTools.Field(typeof(PlayerCombatState), "_pets").SetValue(owner.Player.PlayerCombatState, new List<Creature>());
+        Assert.Null(owner.Player.Osty);
+        owner.Power.Sts2Diy_ActiveDeaths = 1;
+        Assert.Equal(1m, owner.Power.ModifyDamageMultiplicative(null, 10, ValueProp.Move, null, null, null));
+    }
+
     private static decimal Multiplier(BitterHatredPower power, Creature dealer) =>
         power.ModifyDamageMultiplicative(null, 10, ValueProp.Move, dealer, null, null);
 

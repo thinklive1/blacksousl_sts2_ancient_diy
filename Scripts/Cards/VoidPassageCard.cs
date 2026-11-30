@@ -24,7 +24,7 @@ public sealed class VoidPassageCard : ModCardTemplate
         HoverTipFactory.Static(StaticHoverTip.SummonDynamic, DynamicVars.Summon)
     ];
 
-    public VoidPassageCard() : base(1, CardType.Skill, CardRarity.Rare, TargetType.Self) { }
+    public VoidPassageCard() : base(0, CardType.Skill, CardRarity.Rare, TargetType.Self) { }
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay cardPlay)
     {

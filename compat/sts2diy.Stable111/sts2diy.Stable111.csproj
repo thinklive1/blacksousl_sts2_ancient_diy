@@ -19,7 +19,7 @@
     <CompilerVisibleProperty Include="GodotSourceGenerators" />
     <Compile Include="..\..\Scripts\**\*.cs" />
     <PackageReference Include="BSchneppe.Sts2.ReferenceAssemblies" Version="0.111.0-beta-41cef1ea" PrivateAssets="all" />
-    <PackageReference Include="STS2.RitsuLib.Compat.0.111.0" Version="0.6.15" />
+    <PackageReference Include="STS2.RitsuLib.Compat.0.111.0" Version="0.6.16" />
     <PackageReference Include="Nothing.STS2RitsuLib.ModAnalyzers" Version="0.7.0" PrivateAssets="all" />
   </ItemGroup>
   <Target Name="ExportPck" />

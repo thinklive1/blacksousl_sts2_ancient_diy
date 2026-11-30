@@ -143,7 +143,7 @@ public sealed class VoidPassageTests : IDisposable
         var keywords = owner.Card.GetKeywordsWithSources(KeywordSources.Local);
         Assert.Contains(CardKeyword.Ethereal, keywords);
         Assert.DoesNotContain(CardKeyword.Exhaust, keywords);
-        Assert.Equal(1, owner.Card.EnergyCost.Canonical);
+        Assert.Equal(0, owner.Card.EnergyCost.Canonical);
         Assert.Equal(2m, owner.Card.DynamicVars.Summon.BaseValue);
         var constructor = PatchProcessor.GetOriginalInstructions(typeof(VoidPassageCard).GetConstructor(Type.EmptyTypes)!);
         Assert.Contains(constructor, instruction => instruction.LoadsConstant((int)CardType.Skill));
@@ -217,7 +217,7 @@ public sealed class VoidPassageTests : IDisposable
             AccessTools.Field(typeof(PlayerCombatState), $"<{entry.Item1}>k__BackingField")
                 .SetValue(state, new CardPile(entry.Item2));
         var card = Card<VoidPassageCard>(player, state.PlayPile);
-        AccessTools.Field(typeof(CardModel), "_energyCost").SetValue(card, new CardEnergyCost(card, 1, false));
+        AccessTools.Field(typeof(CardModel), "_energyCost").SetValue(card, new CardEnergyCost(card, 0, false));
         var vars = new DynamicVarSet((IEnumerable<DynamicVar>)typeof(VoidPassageCard)
             .GetProperty("CanonicalVars", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(card)!);
         AccessTools.Field(typeof(CardModel), "_dynamicVars").SetValue(card, vars);

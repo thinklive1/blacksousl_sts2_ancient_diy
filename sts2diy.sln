@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "sts2diy.Loader", "compat\st
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "sts2diy.Stable111", "compat\sts2diy.Stable111\sts2diy.Stable111.csproj", "{A30B1EE2-F741-450E-BD3A-0E921CD28777}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "sts2diy.Beta113", "compat\sts2diy.Beta113\sts2diy.Beta113.csproj", "{11669FD7-6DC7-453C-BAC0-F7BC1BCADD6F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -57,6 +59,18 @@ Global
 		{A30B1EE2-F741-450E-BD3A-0E921CD28777}.Release|x64.Build.0 = Debug|Any CPU
 		{A30B1EE2-F741-450E-BD3A-0E921CD28777}.Release|x86.ActiveCfg = Debug|Any CPU
 		{A30B1EE2-F741-450E-BD3A-0E921CD28777}.Release|x86.Build.0 = Debug|Any CPU
+		{11669FD7-6DC7-453C-BAC0-F7BC1BCADD6F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{11669FD7-6DC7-453C-BAC0-F7BC1BCADD6F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{11669FD7-6DC7-453C-BAC0-F7BC1BCADD6F}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{11669FD7-6DC7-453C-BAC0-F7BC1BCADD6F}.Debug|x64.Build.0 = Debug|Any CPU
+		{11669FD7-6DC7-453C-BAC0-F7BC1BCADD6F}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{11669FD7-6DC7-453C-BAC0-F7BC1BCADD6F}.Debug|x86.Build.0 = Debug|Any CPU
+		{11669FD7-6DC7-453C-BAC0-F7BC1BCADD6F}.Release|Any CPU.ActiveCfg = Debug|Any CPU
+		{11669FD7-6DC7-453C-BAC0-F7BC1BCADD6F}.Release|Any CPU.Build.0 = Debug|Any CPU
+		{11669FD7-6DC7-453C-BAC0-F7BC1BCADD6F}.Release|x64.ActiveCfg = Debug|Any CPU
+		{11669FD7-6DC7-453C-BAC0-F7BC1BCADD6F}.Release|x64.Build.0 = Debug|Any CPU
+		{11669FD7-6DC7-453C-BAC0-F7BC1BCADD6F}.Release|x86.ActiveCfg = Debug|Any CPU
+		{11669FD7-6DC7-453C-BAC0-F7BC1BCADD6F}.Release|x86.Build.0 = Debug|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -64,5 +78,6 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{AA3E42AB-8AC3-4F90-BBA0-7513F050E65F} = {8DAABD4A-9466-E508-005B-9984CD970E9A}
 		{A30B1EE2-F741-450E-BD3A-0E921CD28777} = {8DAABD4A-9466-E508-005B-9984CD970E9A}
+		{11669FD7-6DC7-453C-BAC0-F7BC1BCADD6F} = {8DAABD4A-9466-E508-005B-9984CD970E9A}
 	EndGlobalSection
 EndGlobal

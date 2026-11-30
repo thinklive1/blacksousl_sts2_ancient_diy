@@ -124,7 +124,7 @@ public sealed class DeathLifePactPower : ModPowerTemplate
             Flash();
             await OstyCmd.Summon(context, Owner.Player, Amount, this);
         }
-        else if (dealer == Owner.Player.Osty)
+        else if (dealer != null && dealer == Owner.Player.Osty)
         {
             Flash();
             await CreatureCmd.GainBlock(Owner, GetOstyBlock(Amount), ValueProp.Unpowered, null);
@@ -344,7 +344,7 @@ public sealed class BitterHatredPower : ModPowerTemplate
 
     public override decimal ModifyDamageMultiplicative(Creature? target, decimal amount, ValueProp props, Creature? dealer, CardModel? cardSource, CardPlay? cardPlay)
     {
-        return Sts2Diy_Active && dealer == Owner.Player?.Osty && props.IsPoweredAttack()
+        return Sts2Diy_Active && dealer != null && dealer == Owner.Player?.Osty && props.IsPoweredAttack()
             ? GetDamageMultiplier(Amount, Sts2Diy_ActiveDeaths)
             : 1m;
     }

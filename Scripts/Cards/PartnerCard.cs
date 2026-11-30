@@ -19,7 +19,7 @@ public sealed class PartnerCard : ModCardTemplate
         PortraitPath: "res://sts2diy/assets/images/cards/PartnerCard.jpg");
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("Turns", 2m)];
     protected override IEnumerable<IHoverTip> AdditionalHoverTips => [
-        HoverTipFactory.FromPower<PartnerGuardPower>(), HoverTipFactory.FromPower<NoSummonPower>()
+        HoverTipFactory.FromPower<PartnerGuardPower>(1), HoverTipFactory.FromPower<NoSummonPower>(DynamicVars["Turns"].IntValue)
     ];
     protected override bool IsPlayable => IsMutable && Owner?.Creature is { IsAlive: true }
         && Owner.Osty is { IsAlive: true };

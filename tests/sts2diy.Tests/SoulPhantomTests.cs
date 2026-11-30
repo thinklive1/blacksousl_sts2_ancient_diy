@@ -27,26 +27,21 @@ public sealed class SoulPhantomTests : IDisposable
 {
     private readonly Harmony _harmony = new("sts2diy.tests.soul_phantom");
     private static bool _ending;
-    private static bool _endDuringSelection;
-    private static int _selections;
-    private static int _maxSelect;
-    private static CardModel[] _chosen = [];
+    private static readonly List<decimal> Blocks = [];
     private static readonly List<CardModel> Upgrades = [];
     private static SoulPhantomPower? _appliedPower;
 
     public SoulPhantomTests()
     {
-        _ending = _endDuringSelection = false;
-        _selections = _maxSelect = 0;
-        _chosen = [];
+        _ending = false;
+        Blocks.Clear();
         Upgrades.Clear();
         _appliedPower = null;
         Patch(AccessTools.PropertyGetter(typeof(CombatManager), nameof(CombatManager.IsOverOrEnding)), nameof(Ending));
-        Patch(AccessTools.PropertyGetter(typeof(PowerModel), "SelectionScreenPrompt"), nameof(Prompt));
         Patch(AccessTools.Method(typeof(CardCmd), nameof(CardCmd.ApplyKeyword)), nameof(ApplyKeyword));
         Patch(AccessTools.Method(typeof(CardCmd), nameof(CardCmd.Upgrade), [typeof(CardModel), typeof(CardPreviewStyle)]), nameof(Upgrade));
-        Patch(AccessTools.Method(typeof(CardSelectCmd), nameof(CardSelectCmd.FromCombatPile),
-            [typeof(PlayerChoiceContext), typeof(CardPile), typeof(Player), typeof(CardSelectorPrefs), typeof(Func<CardModel, bool>)]), nameof(Select));
+        Patch(AccessTools.Method(typeof(CreatureCmd), nameof(CreatureCmd.GainBlock),
+            [typeof(Creature), typeof(decimal), typeof(MegaCrit.Sts2.Core.ValueProps.ValueProp), typeof(CardPlay), typeof(bool)]), nameof(GainBlock));
         var machine = AccessTools.Method(typeof(SoulPhantomCard), "OnPlay")
             .GetCustomAttribute<AsyncStateMachineAttribute>()!.StateMachineType;
         _harmony.Patch(AccessTools.Method(machine, "MoveNext"),
@@ -70,7 +65,7 @@ public sealed class SoulPhantomTests : IDisposable
         Assert.DoesNotContain(CardKeyword.Ethereal, soul.Keywords);
         Assert.Equal(upgraded, soul.IsUpgraded);
         Assert.Equal(upgraded, owner.Power.Sts2Diy_UpgradeSouls);
-        Assert.Equal(0, _selections);
+        Assert.Empty(Blocks);
     }
 
     [Fact]
@@ -148,93 +143,46 @@ public sealed class SoulPhantomTests : IDisposable
         Assert.Equal(upgraded, soul.IsUpgraded);
     }
 
-    [Fact]
-    public async Task SoulsCanStillBeExplicitlyChosenToReceiveEthereal()
-    {
-        var owner = Fixture();
-        var played = Card<Soul>(owner.Player, owner.State.PlayPile);
-        var chosen = Card<Soul>(owner.Player, owner.State.DrawPile);
-        var untouched = Card<Soul>(owner.Player, owner.State.Hand);
-        owner.Power.Activate(false);
-        Assert.DoesNotContain(CardKeyword.Ethereal, chosen.Keywords);
-        _chosen = [chosen];
-        await owner.Power.AfterCardPlayed(new ThrowingPlayerChoiceContext(), Play(played));
-        Assert.Contains(CardKeyword.Ethereal, chosen.Keywords);
-        Assert.DoesNotContain(CardKeyword.Ethereal, untouched.Keywords);
-        Assert.DoesNotContain(CardKeyword.Ethereal, played.Keywords);
-    }
-
-    [Fact]
-    public async Task SoulPlayUsesTheOriginalContextAndOnlyChangesChosenDrawPileCards()
-    {
-        var owner = Fixture();
-        var soul = Card<Soul>(owner.Player, owner.State.PlayPile);
-        var target = Card<StrikeNecrobinder>(owner.Player, owner.State.DrawPile);
-        var notChosen = Card<DefendNecrobinder>(owner.Player, owner.State.DrawPile);
-        _chosen = [target];
-        await owner.Power.AfterCardPlayed(new ThrowingPlayerChoiceContext(), Play(soul));
-        Assert.Equal(1, _selections);
-        Assert.Equal(1, _maxSelect);
-        Assert.Contains(CardKeyword.Ethereal, target.Keywords);
-        Assert.DoesNotContain(CardKeyword.Ethereal, notChosen.Keywords);
-        Assert.Same(owner.State.DrawPile, target.Pile);
-    }
-
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task OptionalSelectionCanBeSkippedOrAbortedWhenCombatEnds(bool ending)
+    [InlineData(1, 3)]
+    [InlineData(2, 6)]
+    public async Task SoulsGrantStackedBlockWithoutChangingDrawPileCards(int stacks, int block)
     {
         var owner = Fixture();
+        AccessTools.Field(typeof(PowerModel), "_amount").SetValue(owner.Power, stacks);
         var soul = Card<Soul>(owner.Player, owner.State.PlayPile);
         var target = Card<StrikeNecrobinder>(owner.Player, owner.State.DrawPile);
-        _chosen = ending ? [target] : [];
-        _endDuringSelection = ending;
         await owner.Power.AfterCardPlayed(new ThrowingPlayerChoiceContext(), Play(soul));
-        Assert.Equal(1, _selections);
+        await owner.Power.AfterCardPlayed(new ThrowingPlayerChoiceContext(), Play(soul));
+        Assert.Equal(new decimal[] { block, block }, Blocks);
         Assert.DoesNotContain(CardKeyword.Ethereal, target.Keywords);
     }
 
     [Fact]
-    public async Task EmptyOrAlreadyEtherealDrawPilesDoNotOpenASelection()
+    public async Task EmptyDrawPileDoesNotPreventBlock()
     {
         var owner = Fixture();
         var soul = Card<Soul>(owner.Player, owner.State.PlayPile);
         await owner.Power.AfterCardPlayed(new ThrowingPlayerChoiceContext(), Play(soul));
-        var target = Card<StrikeNecrobinder>(owner.Player, owner.State.DrawPile);
-        ApplyKeyword(target, [CardKeyword.Ethereal]);
-        await owner.Power.AfterCardPlayed(new ThrowingPlayerChoiceContext(), Play(soul));
-        Assert.Equal(0, _selections);
+        Assert.Equal(3m, Assert.Single(Blocks));
     }
 
     [Fact]
-    public async Task ForeignCardsOtherCardTypesAndEndedCombatsDoNotTrigger()
+    public async Task OtherOwnersNonSoulsEndedCombatsAndInactivePowersDoNotGrantBlock()
     {
         var owner = Fixture();
         var other = Fixture();
-        Card<StrikeNecrobinder>(owner.Player, owner.State.DrawPile);
-        var foreign = Card<Soul>(other.Player, other.State.PlayPile);
-        var ordinary = Card<StrikeNecrobinder>(owner.Player, owner.State.PlayPile);
-        await owner.Power.AfterCardPlayed(new ThrowingPlayerChoiceContext(), Play(foreign));
-        await owner.Power.AfterCardPlayed(new ThrowingPlayerChoiceContext(), Play(ordinary));
+        await owner.Power.AfterCardPlayed(new ThrowingPlayerChoiceContext(),
+            Play(Card<Soul>(other.Player, other.State.PlayPile)));
+        await owner.Power.AfterCardPlayed(new ThrowingPlayerChoiceContext(),
+            Play(Card<StrikeNecrobinder>(owner.Player, owner.State.PlayPile)));
         var own = Card<Soul>(owner.Player, owner.State.PlayPile);
         _ending = true;
         await owner.Power.AfterCardPlayed(new ThrowingPlayerChoiceContext(), Play(own));
-        Assert.Equal(0, _selections);
-    }
-
-    [Fact]
-    public async Task RepeatedSoulPlaysAndStackedCopiesCanChooseAgain()
-    {
-        var owner = Fixture();
-        AccessTools.Field(typeof(PowerModel), "_amount").SetValue(owner.Power, 2);
-        var soul = Card<Soul>(owner.Player, owner.State.PlayPile);
-        Card<StrikeNecrobinder>(owner.Player, owner.State.DrawPile);
-        Card<DefendNecrobinder>(owner.Player, owner.State.DrawPile);
-        await owner.Power.AfterCardPlayed(new ThrowingPlayerChoiceContext(), Play(soul));
-        await owner.Power.AfterCardPlayed(new ThrowingPlayerChoiceContext(), Play(soul));
-        Assert.Equal(2, _selections);
-        Assert.Equal(2, _maxSelect);
+        _ending = false;
+        AccessTools.Field(typeof(PowerModel), "_amount").SetValue(owner.Power, 0);
+        await owner.Power.AfterCardPlayed(new ThrowingPlayerChoiceContext(), Play(own));
+        Assert.Empty(Blocks);
     }
 
     [Fact]
@@ -257,7 +205,7 @@ public sealed class SoulPhantomTests : IDisposable
     [Theory]
     [InlineData("zhs", "灵魂虚影")]
     [InlineData("eng", "Soul Phantom")]
-    public void BilingualLocalizationIncludesTheUpgradeAndSelectionPrompt(string language, string title)
+    public void BilingualLocalizationIncludesUpgradeAndBlock(string language, string title)
     {
         DirectoryInfo? root = new(AppContext.BaseDirectory);
         while (root != null && !File.Exists(Path.Combine(root.FullName, "sts2diy.csproj"))) root = root.Parent;
@@ -268,7 +216,9 @@ public sealed class SoulPhantomTests : IDisposable
         Assert.Equal(title, cards.RootElement.GetProperty("STS2DIY_CARD_SOUL_PHANTOM_CARD.title").GetString());
         Assert.Contains("{IfUpgraded:show:", cards.RootElement.GetProperty("STS2DIY_CARD_SOUL_PHANTOM_CARD.description").GetString());
         Assert.Contains("{UpgradeSouls:cond:", powers.RootElement.GetProperty("STS2DIY_POWER_SOUL_PHANTOM_POWER.description").GetString());
-        Assert.Contains("{Amount}", powers.RootElement.GetProperty("STS2DIY_POWER_SOUL_PHANTOM_POWER.selectionScreenPrompt").GetString());
+        Assert.Contains("{Block:diff()}", cards.RootElement.GetProperty("STS2DIY_CARD_SOUL_PHANTOM_CARD.description").GetString());
+        Assert.Contains("{Block}", powers.RootElement.GetProperty("STS2DIY_POWER_SOUL_PHANTOM_POWER.description").GetString());
+        Assert.False(powers.RootElement.TryGetProperty("STS2DIY_POWER_SOUL_PHANTOM_POWER.selectionScreenPrompt", out _));
         string oldEffect = language == "zhs" ? "灵魂[/gold]获得[gold]虚无" : "Souls[/gold] gain [gold]Ethereal";
         Assert.DoesNotContain(oldEffect, cards.RootElement.GetProperty("STS2DIY_CARD_SOUL_PHANTOM_CARD.description").GetString()!);
         Assert.DoesNotContain(oldEffect, powers.RootElement.GetProperty("STS2DIY_POWER_SOUL_PHANTOM_POWER.description").GetString()!);
@@ -303,12 +253,6 @@ public sealed class SoulPhantomTests : IDisposable
         return Task.FromResult(_appliedPower);
     }
 
-    private static bool Prompt(ref LocString __result)
-    {
-        __result = new LocString("powers", "STS2DIY_POWER_SOUL_PHANTOM_POWER.selectionScreenPrompt");
-        return false;
-    }
-
     private static bool ApplyKeyword(CardModel card, CardKeyword[] keywords)
     {
         var local = (HashSet<CardKeyword>)AccessTools.Field(typeof(CardModel), "_keywords").GetValue(card)!;
@@ -324,18 +268,15 @@ public sealed class SoulPhantomTests : IDisposable
         return false;
     }
 
-    private static bool Select(PlayerChoiceContext context, CardPile pile, Player player, CardSelectorPrefs prefs,
-        Func<CardModel, bool> filter, ref Task<IEnumerable<CardModel>> __result)
+    private static bool GainBlock(Creature creature, decimal amount,
+        MegaCrit.Sts2.Core.ValueProps.ValueProp props, CardPlay? cardPlay, ref Task<decimal> __result)
     {
-        Assert.IsType<ThrowingPlayerChoiceContext>(context);
-        Assert.Same(player.PlayerCombatState!.DrawPile, pile);
-        Assert.Equal(0, prefs.MinSelect);
-        Assert.True(prefs.RequireManualConfirmation);
-        Assert.Contains(pile.Cards, card => filter(card));
-        _selections++;
-        _maxSelect = prefs.MaxSelect;
-        if (_endDuringSelection) _ending = true;
-        __result = Task.FromResult<IEnumerable<CardModel>>(_chosen);
+        Assert.NotNull(cardPlay);
+        Assert.IsType<Soul>(cardPlay.Card);
+        Assert.Same(cardPlay.Card.Owner.Creature, creature);
+        Assert.Equal(MegaCrit.Sts2.Core.ValueProps.ValueProp.Unpowered, props);
+        Blocks.Add(amount);
+        __result = Task.FromResult(amount);
         return false;
     }
 

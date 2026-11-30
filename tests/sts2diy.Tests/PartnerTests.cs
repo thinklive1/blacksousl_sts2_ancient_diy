@@ -33,6 +33,36 @@ public sealed class PartnerTests : IDisposable
 
     public void Dispose() => _harmony.UnpatchAll(_harmony.Id);
 
+    [Fact]
+    public async Task DamageCalculatedBeforeNotificationStillProtectsWithoutSpendingOnPreviews()
+    {
+        var owner = CreatePlayer();
+        var context = new ThrowingPlayerChoiceContext();
+        for (int preview = 0; preview < 3; preview++)
+        {
+            Assert.Equal(20m, owner.Guard.ModifyHpLostAfterOstyLate(owner.Osty, 20m,
+                ValueProp.Move, owner.Enemy, null));
+            Assert.Equal(0m, owner.Guard.ModifyHpLostAfterOstyLate(owner.Creature, 10m,
+                ValueProp.Move, owner.Enemy, null));
+        }
+        await owner.Guard.AfterModifyingHpLostAfterOsty();
+        Assert.Equal(0, _spent);
+        Assert.Equal(1, owner.Guard.Amount);
+
+        // Native 0.114 computes both receivers' losses, then notifies, then applies them.
+        decimal playerLoss = owner.Guard.ModifyHpLostAfterOstyLate(owner.Creature, 10m,
+            ValueProp.Move, owner.Enemy, null);
+        await owner.Guard.BeforeDamageReceived(context, owner.Creature, 20m, ValueProp.Move, owner.Enemy, null);
+        SetHp(owner.Osty, 0);
+        await owner.Guard.AfterModifyingHpLostAfterOsty();
+        Assert.Equal(0m, playerLoss);
+        await owner.Guard.AfterDamageReceived(context, owner.Creature,
+            new DamageResult(owner.Creature, ValueProp.Move), ValueProp.Move, owner.Enemy, null);
+        Assert.Equal(1, _spent);
+        Assert.Equal(20m, owner.Guard.ModifyHpLostAfterOstyLate(owner.Creature, 20m,
+            ValueProp.Move, owner.Enemy, null));
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(30)]
@@ -182,10 +212,11 @@ public sealed class PartnerTests : IDisposable
     public void GuardModifiersAreReadOnly()
     {
         var owner = CreatePlayer();
-        Assert.Equal(20m, owner.Guard.ModifyHpLostAfterOstyLate(owner.Creature, 20, ValueProp.Move, owner.Enemy, null));
-        Assert.Equal(20m, owner.Guard.ModifyHpLostAfterOstyLate(owner.Creature, 20, ValueProp.Move, owner.Enemy, null));
+        Assert.Equal(0m, owner.Guard.ModifyHpLostAfterOstyLate(owner.Creature, 20, ValueProp.Move, owner.Enemy, null));
+        Assert.Equal(0m, owner.Guard.ModifyHpLostAfterOstyLate(owner.Creature, 20, ValueProp.Move, owner.Enemy, null));
         Assert.Equal(1, owner.Guard.Amount);
         Assert.Equal(0, _spent);
+        Assert.False((bool)AccessTools.Field(typeof(PartnerGuardPower), "_reserved").GetValue(owner.Guard)!);
     }
 
     [Theory]

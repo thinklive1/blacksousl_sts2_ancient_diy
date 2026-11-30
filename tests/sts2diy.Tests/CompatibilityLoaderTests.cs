@@ -13,13 +13,14 @@ public sealed class CompatibilityLoaderTests
     [InlineData(112, 0, "0.111.0")]
     [InlineData(113, 0, "0.113.0")]
     [InlineData(113, 1, "0.113.0")]
+    [InlineData(114, 0, "0.114.0")]
+    [InlineData(114, 1, "0.114.0")]
     public void LoaderSelectsExactlyOneImplementation(int minor, int patch, string folder) =>
         Assert.Equal(folder, Loader.SelectCompatibilityFolder(new(new Version(0, minor, patch), "test")));
 
     [Theory]
     [InlineData(107)]
     [InlineData(110)]
-    [InlineData(114)]
     [InlineData(115)]
     public void UnsupportedApisAreRejectedInsteadOfGuessing(int minor) =>
         Assert.Throws<NotSupportedException>(() => Loader.SelectCompatibilityFolder(new(new Version(0, minor, 0), "test")));
@@ -42,6 +43,7 @@ public sealed class CompatibilityLoaderTests
         Assert.Contains("sts2diy.Loader", copy);
         Assert.Contains("compat\\0.111.0\\sts2diy.impl.dll", copy);
         Assert.Contains("compat\\0.113.0\\sts2diy.impl.dll", copy);
+        Assert.Contains("compat\\0.114.0\\sts2diy.impl.dll", copy);
         Assert.DoesNotContain("RemoveDir", copy.Split("Copying mod to Slay the Spire 2 mods folder...")[1]);
         using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(root.FullName, "sts2diy.json")));
         Assert.Equal("0.111.0", manifest.RootElement.GetProperty("min_game_version").GetString());

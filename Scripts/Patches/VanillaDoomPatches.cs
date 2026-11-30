@@ -54,10 +54,14 @@ internal static class VanillaDoomPatches
                 if (IsDoomApplication(instruction))
                 {
                     MethodInfo original = (MethodInfo)instruction.operand;
-                    string replacement = original.GetParameters()[1].ParameterType == typeof(Creature)
-                        ? nameof(DoomRework.ApplySingle) : nameof(DoomRework.ApplyMultiple);
+                    Type[] parameters = original.GetParameters().Select(p => p.ParameterType).ToArray();
+                    MethodInfo? replacement = typeof(DoomRework).GetMethod(nameof(DoomRework.ApplySingle), parameters)
+                        ?? typeof(DoomRework).GetMethod(nameof(DoomRework.ApplyMultiple), parameters);
+                    if (!original.IsStatic || replacement == null || replacement.ReturnType != original.ReturnType
+                        || !parameters.SequenceEqual(replacement.GetParameters().Select(p => p.ParameterType)))
+                        throw new NotSupportedException($"Unsupported Doom application signature: {original.DeclaringType}.{original}");
                     instruction.opcode = OpCodes.Call;
-                    instruction.operand = AccessTools.Method(typeof(DoomRework), replacement);
+                    instruction.operand = replacement;
                 }
                 yield return instruction;
             }

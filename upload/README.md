@@ -5,7 +5,7 @@ This directory belongs to the standalone mod `sts2diy` (亡灵契约师部分重
 ## Files
 
 - `workshop.json`: title, bilingual description, visibility, tags, and Workshop dependencies.
-- `content/`: files uploaded to subscribers. A normal build synchronizes the DLL, manifest, both READMEs, and any existing local PCK. `dotnet build -t:ExportPck` also exports and synchronizes a new PCK.
+- `content/`: files uploaded to subscribers. A normal build synchronizes the DLLs, manifest, and both READMEs. `dotnet build -t:ExportPck` also exports and synchronizes a new PCK.
 - `image.png`: add the approved Workshop cover before the first upload. Keep it below 1 MB. No placeholder cover is included.
 - `mod_id.txt`: created by the uploader after the first successful publication. It is intentionally absent until then. Never copy the ID from another mod.
 

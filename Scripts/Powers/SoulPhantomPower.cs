@@ -1,4 +1,3 @@
-using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -10,15 +9,17 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Cards;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Saves.Runs;
+using MegaCrit.Sts2.Core.ValueProps;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
 namespace Sts2Diy.Scripts.Powers;
 
-/// <summary>Changes only the owner's combat copies and uses native synchronized card selection.</summary>
+/// <summary>Grants Block after Soul plays and optionally upgrades the owner's combat Souls.</summary>
 [RegisterPower]
 public sealed class SoulPhantomPower : ModPowerTemplate
 {
+    internal const int BlockPerSoul = 3;
     private bool _upgradeSouls;
 
     public override PowerType Type => PowerType.Buff;
@@ -33,7 +34,7 @@ public sealed class SoulPhantomPower : ModPowerTemplate
         }
     }
 
-    protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.FromKeyword(CardKeyword.Ethereal)];
+    protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.Static(StaticHoverTip.Block)];
 
     [SavedProperty]
     public bool Sts2Diy_UpgradeSouls
@@ -53,6 +54,7 @@ public sealed class SoulPhantomPower : ModPowerTemplate
         {
             LocString description = base.Description;
             description.Add("UpgradeSouls", IsMutable && Sts2Diy_UpgradeSouls);
+            description.Add("Block", BlockPerSoul * Amount);
             return description;
         }
     }
@@ -85,21 +87,6 @@ public sealed class SoulPhantomPower : ModPowerTemplate
         if (cardPlay.Card is not Soul || cardPlay.Card.Owner != Owner.Player || Owner.IsDead
             || Amount <= 0 || CombatManager.Instance.IsOverOrEnding) return;
 
-        CardPile? drawPile = Owner.Player?.PlayerCombatState?.DrawPile;
-        if (drawPile == null || !drawPile.Cards.Any(CanAddEthereal)) return;
-
-        // The optional native selection synchronizes combat-card identities in multiplayer.
-        IEnumerable<CardModel> selected = await CardSelectCmd.FromCombatPile(context, drawPile, Owner.Player!,
-            new CardSelectorPrefs(SelectionScreenPrompt, 0, Amount), CanAddEthereal);
-        if (Owner.IsDead || CombatManager.Instance.IsOverOrEnding) return;
-        foreach (CardModel card in selected)
-        {
-            if (card.Owner == Owner.Player && card.Pile == drawPile && CanAddEthereal(card))
-            {
-                CardCmd.ApplyKeyword(card, CardKeyword.Ethereal);
-            }
-        }
+        await CreatureCmd.GainBlock(Owner, BlockPerSoul * Amount, ValueProp.Unpowered, cardPlay);
     }
-
-    private static bool CanAddEthereal(CardModel card) => !card.Keywords.Contains(CardKeyword.Ethereal);
 }

@@ -8,7 +8,7 @@
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
-    <AssemblyName>sts2diy.impl.1130</AssemblyName>
+    <AssemblyName>sts2diy.impl.1140</AssemblyName>
 
     <!-- Change this only when your local Slay the Spire 2 installation moves. -->
     <Sts2Dir>D:\software\steam\steamapps\common\Slay the Spire 2</Sts2Dir>
@@ -36,13 +36,13 @@
       <HintPath>$(Sts2DataDir)\0Harmony.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <PackageReference Include="STS2.RitsuLib" Version="0.6.15" />
+    <PackageReference Include="STS2.RitsuLib" Version="0.6.16" />
     <PackageReference Include="Nothing.STS2RitsuLib.ModAnalyzers" Version="0.7.0" PrivateAssets="all" />
   </ItemGroup>
 
   <!-- Match bs_ancient: deploy to the uploader workspace and local game after Build. -->
   <Target Name="BuildCompatibilityImplementations" Condition="'$(SkipModDeployment)' != 'true'">
-    <MSBuild Projects="compat\sts2diy.Stable111\sts2diy.Stable111.csproj;compat\sts2diy.Loader\sts2diy.Loader.csproj"
+    <MSBuild Projects="compat\sts2diy.Stable111\sts2diy.Stable111.csproj;compat\sts2diy.Beta113\sts2diy.Beta113.csproj;compat\sts2diy.Loader\sts2diy.Loader.csproj"
              Targets="Build" BuildInParallel="true" Properties="Configuration=$(Configuration);SkipModDeployment=true" />
   </Target>
 
@@ -56,15 +56,16 @@
     <RemoveDir Directories="$(WorkshopUploadContentDir)\docs" />
     <Delete Files="@(_UploadConfigFiles)" />
     <Copy SourceFiles="@(_ModFiles)" DestinationFolder="$(WorkshopUploadContentDir)\" />
-    <Copy SourceFiles="$(ModInstallDir)\sts2diy.pck" DestinationFolder="$(WorkshopUploadContentDir)\"
-          Condition="Exists('$(ModInstallDir)\sts2diy.pck')" />
 
     <Message Text="Copying mod to Slay the Spire 2 mods folder..." Importance="high" />
     <MakeDir Directories="$(ModInstallDir)" />
     <Copy SourceFiles="@(_ModFiles)" DestinationFolder="$(ModInstallDir)\" ContinueOnError="WarnAndContinue" />
     <MakeDir Directories="$(ModInstallDir)\compat\0.111.0;$(ModInstallDir)\compat\0.113.0;$(WorkshopUploadContentDir)\compat\0.111.0;$(WorkshopUploadContentDir)\compat\0.113.0" />
-    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(ModInstallDir)\compat\0.113.0\sts2diy.impl.dll" />
-    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(WorkshopUploadContentDir)\compat\0.113.0\sts2diy.impl.dll" />
+    <MakeDir Directories="$(ModInstallDir)\compat\0.114.0;$(WorkshopUploadContentDir)\compat\0.114.0" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(ModInstallDir)\compat\0.114.0\sts2diy.impl.dll" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(WorkshopUploadContentDir)\compat\0.114.0\sts2diy.impl.dll" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\compat\sts2diy.Beta113\.godot\mono\temp\bin\$(Configuration)\sts2diy.impl.1130.dll" DestinationFiles="$(ModInstallDir)\compat\0.113.0\sts2diy.impl.dll" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\compat\sts2diy.Beta113\.godot\mono\temp\bin\$(Configuration)\sts2diy.impl.1130.dll" DestinationFiles="$(WorkshopUploadContentDir)\compat\0.113.0\sts2diy.impl.dll" />
     <Copy SourceFiles="$(MSBuildProjectDirectory)\compat\sts2diy.Stable111\.godot\mono\temp\bin\$(Configuration)\sts2diy.impl.1110.dll" DestinationFiles="$(ModInstallDir)\compat\0.111.0\sts2diy.impl.dll" />
     <Copy SourceFiles="$(MSBuildProjectDirectory)\compat\sts2diy.Stable111\.godot\mono\temp\bin\$(Configuration)\sts2diy.impl.1110.dll" DestinationFiles="$(WorkshopUploadContentDir)\compat\0.111.0\sts2diy.impl.dll" />
   </Target>

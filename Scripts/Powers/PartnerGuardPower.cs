@@ -32,8 +32,7 @@ public sealed class PartnerGuardPower : ModPowerTemplate
     public override Task BeforeDamageReceived(PlayerChoiceContext context, Creature target, decimal amount,
         ValueProp props, Creature? dealer, CardModel? cardSource)
     {
-        if (!_reserved && Amount > 0 && target == Owner && amount > 0 && props.IsPoweredAttack()
-            && dealer?.Side != Owner.Side && Owner.Player?.Osty is { IsAlive: true })
+        if (!_reserved && amount > 0 && CanProtect(target, props, dealer))
         {
             _reserved = true;
             _dealer = dealer;
@@ -44,7 +43,14 @@ public sealed class PartnerGuardPower : ModPowerTemplate
 
     public override decimal ModifyHpLostAfterOstyLate(Creature target, decimal amount, ValueProp props,
         Creature? dealer, CardModel? cardSource) =>
-        MatchesHit(target, props, dealer, cardSource) ? 0m : amount;
+        // 0.114 calculates damage (including previews) before BeforeDamageReceived reserves the hit.
+        // Keep this query pure; only the actual damage notifications consume a charge.
+        MatchesHit(target, props, dealer, cardSource)
+            || (!_reserved && CanProtect(target, props, dealer)) ? 0m : amount;
+
+    private bool CanProtect(Creature target, ValueProp props, Creature? dealer) =>
+        Amount > 0 && target == Owner && props.IsPoweredAttack()
+        && dealer?.Side != Owner.Side && Owner.Player?.Osty is { IsAlive: true };
 
     public override Task AfterModifyingHpLostAfterOsty() => SpendReservation();
 
