@@ -16,7 +16,7 @@ namespace BlackSouls.Scripts;
 public sealed class AlicuxelsDogRelic : ModRelicTemplate
 {
     private const int FeelNoPainAmount = 3;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/AlicuxelsDogRelic.png";
 
     public override RelicRarity Rarity => RelicRarity.Event;
 

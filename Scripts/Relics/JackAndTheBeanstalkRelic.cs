@@ -18,7 +18,7 @@ public sealed class JackAndTheBeanstalkRelic : ModRelicTemplate
 {
     private const int HealthLossPerNode = 5;
     private const int RewardNode = 6;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/JackAndTheBeanstalkRelic.png";
 
     private int _remainingNodes = RewardNode;
     private int _totalHealthLost;
@@ -103,9 +103,7 @@ public sealed class JackAndTheBeanstalkRelic : ModRelicTemplate
                 return;
             }
 
-            Owner.Creature.LoseHpInternal(
-                healthLost,
-                ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.SkipHurtAnim);
+            Compatibility.GameApiCompat.LoseEventHp(Owner.Creature, healthLost);
             BlackSouls_TotalHealthLost += healthLost;
             return;
         }

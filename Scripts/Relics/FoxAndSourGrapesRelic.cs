@@ -18,7 +18,7 @@ namespace BlackSouls.Scripts;
 public sealed class FoxAndSourGrapesRelic : ModRelicTemplate
 {
     private const int EnvenomAmount = 1;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FoxAndSourGrapesRelic.png";
 
     private HashSet<Creature> _affectedCreatures = [];
 

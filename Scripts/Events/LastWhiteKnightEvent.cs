@@ -72,7 +72,7 @@ public sealed class LastWhiteKnightEvent : ModEventTemplate
         await RelicCmd.Obtain<KnightChessPieceRelic>(Owner!);
         AddModifier<KnightChessPieceModifier>(Owner!.RunState, modifier => modifier.Configure(Owner!.RunState));
 
-        EncounterModel encounter = Owner!.RunState.Act.PullNextEncounter(RoomType.Elite).ToMutable();
+        EncounterModel encounter = GameApiCompat.PrepareEventEncounter(Owner!.RunState.Act.PullNextEncounter(RoomType.Elite));
         EnterCombatWithoutExitingEvent(encounter, [], shouldResumeAfterCombat: false);
     }
 

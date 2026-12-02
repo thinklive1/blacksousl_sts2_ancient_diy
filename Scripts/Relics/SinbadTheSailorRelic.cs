@@ -16,7 +16,7 @@ namespace BlackSouls.Scripts;
 public sealed class SinbadTheSailorRelic : ModRelicTemplate
 {
     private const int SlowAmount = 1;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/SinbadTheSailorRelic.png";
 
     public override RelicRarity Rarity => RelicRarity.Event;
 

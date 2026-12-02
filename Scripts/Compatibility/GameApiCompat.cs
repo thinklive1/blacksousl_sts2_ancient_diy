@@ -17,6 +17,25 @@ namespace BlackSouls.Scripts.Compatibility;
 /// <summary>Bridges game command signatures shared by the stable and beta builds.</summary>
 internal static class GameApiCompat
 {
+    internal static EncounterModel PrepareEventEncounter(EncounterModel canonicalEncounter)
+    {
+#if BS_BETA_1140
+        return canonicalEncounter;
+#else
+        return canonicalEncounter.ToMutable();
+#endif
+    }
+
+    // These callers intentionally deduct event HP directly, outside combat damage resolution.
+    internal static void LoseEventHp(Creature target, decimal amount)
+    {
+#if BS_BETA_1140
+        target.LoseHpInternal(amount, dryRun: false);
+#else
+        target.LoseHpInternal(amount, ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.SkipHurtAnim);
+#endif
+    }
+
     internal static Task LoseMaxHp(PlayerChoiceContext context, Creature target, decimal amount)
     {
 #if BS_BETA_1130

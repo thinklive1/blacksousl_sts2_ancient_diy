@@ -23,7 +23,7 @@ public sealed class JackKetchNewsRelic : ModRelicTemplate
 {
     private const int TriggerTurn = 10;
     private const int SlamDamage = 54;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/news.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/JackKetchNewsRelic.png";
     private int _turnCounter;
     private bool _hasTriggered;
 

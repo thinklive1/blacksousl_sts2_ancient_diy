@@ -14,7 +14,7 @@ namespace BlackSouls.Scripts;
 [RegisterPower]
 public sealed class HallucinogenicCandyPower : ModPowerTemplate
 {
-    private const string PowerIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string PowerIconPath = "res://bs_ancient/assets/images/powers/HallucinogenicCandyPower.png";
 
     public override PowerType Type => PowerType.Debuff;
 

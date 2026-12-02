@@ -5,11 +5,13 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Cards;
 using MegaCrit.Sts2.Core.Models.Powers;
+using MegaCrit.Sts2.Core.Saves.Runs;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace BsAncient.Tests;
@@ -17,6 +19,66 @@ namespace BsAncient.Tests;
 public sealed class ExecutionEnchantmentTests
 {
     private static readonly List<PowerModel> RemovedPowers = [];
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OnlyOrdersMarkedExecutionGrantsRetain(bool grantsRetain)
+    {
+        var enchantment = ModelStateIsolationTests.CreateMutable<ExecutionEnchantment>();
+        var card = ModelStateIsolationTests.CreateMutable<Rattle>();
+        enchantment.Card = card;
+        enchantment.BlackSouls_GrantsRetain = grantsRetain;
+        ApplyKeywords(enchantment);
+        ApplyKeywords(enchantment);
+        Assert.Equal(grantsRetain, card.Keywords.Contains(CardKeyword.Retain));
+        var copy = (ExecutionEnchantment)enchantment.MutableClone();
+        Assert.Equal(grantsRetain, copy.BlackSouls_GrantsRetain);
+    }
+
+    [Fact]
+    public void SavedOrderGrantRestoresRetainOnAFreshCard()
+    {
+        var original = ModelStateIsolationTests.CreateMutable<ExecutionEnchantment>();
+        original.BlackSouls_GrantsRetain = true;
+        var restored = ModelStateIsolationTests.CreateMutable<ExecutionEnchantment>();
+        var card = ModelStateIsolationTests.CreateMutable<Rattle>();
+        restored.Card = card;
+
+        var assembly = typeof(SavedProperties).Assembly;
+        var legacyCache = assembly.GetType("MegaCrit.Sts2.Core.Saves.Runs.SavedPropertiesTypeCache");
+        var cache = assembly.GetType("MegaCrit.Sts2.Core.Multiplayer.Serialization.ModelIdSerializationCache");
+        var initialized = cache?.GetField("_initialized", BindingFlags.Static | BindingFlags.NonPublic);
+        bool wasInitialized = initialized != null && (bool)initialized.GetValue(null)!;
+        try
+        {
+            if (legacyCache != null)
+                legacyCache.GetMethod("InjectTypeIntoCache")!.Invoke(null, [typeof(ExecutionEnchantment)]);
+            else
+            {
+                cache!.GetMethod("CacheSavedPropertiesForTypeDebug")!.Invoke(null, [typeof(ExecutionEnchantment)]);
+                initialized!.SetValue(null, true);
+            }
+
+            SavedProperties.From(original)!.Fill(restored);
+            Assert.True(restored.BlackSouls_GrantsRetain);
+            Assert.DoesNotContain(CardKeyword.Retain, card.Keywords);
+            ApplyKeywords(restored);
+            Assert.Contains(CardKeyword.Retain, card.Keywords);
+            // Reapplying the saved grant repairs keywords reset by a downgrade as well.
+            card.RemoveKeyword(CardKeyword.Retain);
+            ApplyKeywords(restored);
+            Assert.Contains(CardKeyword.Retain, card.Keywords);
+        }
+        finally
+        {
+            initialized?.SetValue(null, wasInitialized);
+        }
+    }
+
+    private static void ApplyKeywords(ExecutionEnchantment enchantment) =>
+        typeof(ExecutionEnchantment).GetMethod("OnEnchant", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(enchantment, null);
 
     [Theory]
     [InlineData(false)]

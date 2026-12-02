@@ -20,7 +20,7 @@ public sealed class LakeGodMythRelic : ModRelicTemplate
     private const int TriggerTurn = 3;
     private const int DexLoss = 2;
     private const int CorruptionAmount = 1;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/MythRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/LakeGodMythRelic.png";
 
     private int _ownerTurnCount;
     private bool _triggeredThisCombat;

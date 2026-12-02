@@ -20,7 +20,7 @@ namespace BlackSouls.Scripts;
 public sealed class TortoiseAndHareRelic : ModRelicTemplate
 {
     private const int EnchantCount = 2;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/TortoiseAndHareRelic.png";
 
     public override RelicRarity Rarity => RelicRarity.Event;
 

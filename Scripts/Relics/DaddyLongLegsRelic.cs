@@ -18,7 +18,7 @@ public sealed class DaddyLongLegsRelic : ModRelicTemplate
 {
     private const int BlockAmount = 8;
     private const int ActiveTurns = 3;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/DaddyLongLegsRelic.png";
 
     private int _ownerTurnCount;
 

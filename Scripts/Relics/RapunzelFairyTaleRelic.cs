@@ -20,7 +20,7 @@ namespace BlackSouls.Scripts;
 public sealed class RapunzelFairyTaleRelic : ModRelicTemplate
 {
     private const int ProtectedTurns = 2;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/RapunzelFairyTaleRelic.png";
 
     private int _ownerTurnCount;
     private bool _blockedPowerLoss;

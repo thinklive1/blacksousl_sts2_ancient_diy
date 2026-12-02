@@ -90,21 +90,23 @@ internal static class JudgmentOrderCombatService
 
     internal static async Task ResolveDelayedAttacks(PlayerChoiceContext choiceContext, Player player)
     {
-        Queue<PendingAttack>? attacks;
-        lock (DelayedAttacks)
+        // Keep the queue available while resolving, so attacks triggered by
+        // another delayed attack are appended and still play this turn.
+        while (!player.Creature.IsDead && !CombatManager.Instance.IsOverOrEnding)
         {
-            if (!DelayedAttacks.Remove(player, out attacks))
+            PendingAttack? pending;
+            lock (DelayedAttacks)
             {
-                return;
+                if (!DelayedAttacks.TryGetValue(player, out Queue<PendingAttack>? attacks)
+                    || !attacks.TryDequeue(out pending))
+                {
+                    DelayedAttacks.Remove(player);
+                    return;
+                }
             }
-        }
 
-        while (attacks.Count > 0)
-        {
-            PendingAttack pending = attacks.Dequeue();
             CardModel card = pending.Card;
             if (card.Owner != player
-                || player.Creature.IsDead
                 || card.Pile == null
                 || card.Owner.Creature.CombatState == null
                 || !card.Owner.Creature.CombatState.ContainsCard(card))
@@ -122,6 +124,8 @@ internal static class JudgmentOrderCombatService
                     skipXCapture: true);
             }
         }
+
+        Reset(player);
     }
 
     internal static IDisposable AllowImmediatePlay(CardModel card)

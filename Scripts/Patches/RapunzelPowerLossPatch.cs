@@ -9,7 +9,7 @@ namespace BlackSouls.Scripts.Patches;
 public sealed class RapunzelPowerSetAmountPatch : IPatchMethod
 {
     public static string PatchId => "rapunzel_power_set_amount";
-    public static string Description => "Prevent visible player powers from losing stacks during Rapunzel fairy tale protection.";
+    public static string Description => "Protect powers during Rapunzel protection or Cinderella's positive end-turn preservation.";
     public static bool IsCritical => false;
 
     public static ModPatchTarget[] GetTargets() =>
@@ -25,6 +25,7 @@ public sealed class RapunzelPowerSetAmountPatch : IPatchMethod
     public static void Prefix(PowerModel __instance, ref int amount)
     {
         RapunzelFairyTaleRelic.TryPreventDirectPowerAmountLoss(__instance, ref amount);
+        CinderellaFavorRelic.TryPreservePositivePower(__instance, ref amount);
     }
 }
 
@@ -32,7 +33,7 @@ public sealed class RapunzelPowerSetAmountPatch : IPatchMethod
 public sealed class RapunzelPowerRemovePatch : IPatchMethod
 {
     public static string PatchId => "rapunzel_power_remove";
-    public static string Description => "Prevent visible player powers from being removed during Rapunzel fairy tale protection.";
+    public static string Description => "Protect power removal during Rapunzel protection or Cinderella's positive end-turn preservation.";
     public static bool IsCritical => false;
 
     public static ModPatchTarget[] GetTargets() =>
@@ -47,7 +48,8 @@ public sealed class RapunzelPowerRemovePatch : IPatchMethod
     [HarmonyPrefix]
     public static bool Prefix(PowerModel? power, ref Task __result)
     {
-        if (!RapunzelFairyTaleRelic.TryPreventDirectPowerRemoval(power))
+        if (!RapunzelFairyTaleRelic.TryPreventDirectPowerRemoval(power)
+            && !CinderellaFavorRelic.ShouldPreservePositivePower(power))
         {
             return true;
         }

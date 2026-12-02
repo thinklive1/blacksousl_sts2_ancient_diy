@@ -13,7 +13,7 @@ namespace BlackSouls.Scripts;
 [RegisterRelic(typeof(EventRelicPool))]
 public sealed class WhiteRabbitOfInabaRelic : ModRelicTemplate
 {
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/WhiteRabbitOfInabaRelic.png";
 
     public override RelicRarity Rarity => RelicRarity.Event;
 

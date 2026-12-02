@@ -35,11 +35,26 @@ public sealed class BalatroTrainingDummyEvent : ModEventTemplate
 
     private Task StartChallenge(int tier, int target)
     {
+        EnterCombatWithoutExitingEvent(GetChallengeEncounter(tier, target), [], shouldResumeAfterCombat: true);
+        return Task.CompletedTask;
+    }
+
+    internal static BalatroTrainingDummyEncounter GetChallengeEncounter(int tier, int target)
+    {
+#if BS_BETA_1140
+        return tier switch
+        {
+            1 when target == 300 => ModelDb.Encounter<BalatroTrainingDummyEncounter>(),
+            2 when target == 600 => ModelDb.Encounter<BalatroTrainingDummyMediumEncounter>(),
+            3 when target == 900 => ModelDb.Encounter<BalatroTrainingDummyHardEncounter>(),
+            _ => throw new ArgumentOutOfRangeException(nameof(tier)),
+        };
+#else
         BalatroTrainingDummyEncounter encounter = (BalatroTrainingDummyEncounter)ModelDb.Encounter<BalatroTrainingDummyEncounter>().ToMutable();
         encounter.RewardTier = tier;
         encounter.ScoreTarget = target;
-        EnterCombatWithoutExitingEvent(encounter, [], shouldResumeAfterCombat: true);
-        return Task.CompletedTask;
+        return encounter;
+#endif
     }
 
     public override async Task Resume(AbstractRoom room)

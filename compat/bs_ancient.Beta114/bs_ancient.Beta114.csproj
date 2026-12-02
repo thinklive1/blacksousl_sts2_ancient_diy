@@ -1,0 +1,41 @@
+<Project Sdk="Godot.NET.Sdk/4.5.1">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>true</ImplicitUsings>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <AssemblyName>bs_ancient.impl.1140</AssemblyName>
+    <RootNamespace>BlackSouls</RootNamespace>
+    <DefineConstants>$(DefineConstants);BS_BETA_1110;BS_BETA_1130;BS_BETA_1140</DefineConstants>
+    <GodotProjectDir>$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..'))))</GodotProjectDir>
+    <!-- The SDK encodes this before project properties; refresh it for linked scene scripts. -->
+    <GodotProjectDirBase64>$([MSBuild]::ConvertToBase64('$(GodotProjectDir)'))</GodotProjectDirBase64>
+    <NoWarn>$(NoWarn);RITSU013</NoWarn>
+    <Sts2Api114Root Condition="'$(Sts2Api114Root)' == ''">D:\software\steam\steamapps\common\Slay the Spire 2</Sts2Api114Root>
+    <Sts2Api114DataDir>$(Sts2Api114Root)\data_sts2_windows_x86_64</Sts2Api114DataDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="GodotProjectDir" />
+    <CompilerVisibleProperty Include="GodotSourceGenerators" />
+    <Compile Include="..\..\Scripts\**\*.cs" />
+    <Compile Include="..\..\Properties\AssemblyInfo.cs" />
+    <PackageReference Include="STS2.RitsuLib" Version="0.6.16" />
+    <PackageReference Include="Nothing.STS2RitsuLib.ModAnalyzers" Version="0.7.0" PrivateAssets="all" />
+    <Reference Include="sts2" HintPath="$(Sts2Api114DataDir)\sts2.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(Sts2Api114DataDir)\0Harmony.dll" Private="false" />
+    <Reference Include="SmartFormat" HintPath="$(Sts2Api114DataDir)\SmartFormat.dll" Private="false" />
+    <Reference Include="Steamworks.NET" HintPath="$(Sts2Api114DataDir)\Steamworks.NET.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="ValidateGameApi" BeforeTargets="ResolveReferences">
+    <PropertyGroup>
+      <_GameReleaseData>$([System.IO.File]::ReadAllText('$(Sts2Api114Root)\release_info.json'))</_GameReleaseData>
+    </PropertyGroup>
+    <Error Condition="!$(_GameReleaseData.Contains('v0.114.'))" Text="The 0.114 implementation requires game API 0.114. Set Sts2Api114Root to a matching installation." />
+  </Target>
+  <Target Name="ExportPck" />
+</Project>

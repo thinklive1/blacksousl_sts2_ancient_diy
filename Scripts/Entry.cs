@@ -1,7 +1,6 @@
 using System.Reflection;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Cards;
-using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Modding;
 using MegaCrit.Sts2.Core.Models;
@@ -26,7 +25,6 @@ public class Entry
     public static readonly Logger Logger = RitsuLibFramework.CreateLogger(ModId);
     private static I18N? _settingsLocalization;
     private static IDisposable? _queenOfHeartsRedDeckRightClick;
-    private static IDisposable? _knightCovenantRightClick;
 
     public static void Init()
     {
@@ -46,7 +44,6 @@ public class Entry
             assembly);
         RegisterSettings();
         RegisterQueenOfHeartsRedDeckRightClick();
-        RegisterKnightCovenantRightClick();
         RegisterPlayingCardPokerHandOutline();
         RegisterFirstLaunchToast();
         ModPatcher patcher = RitsuLibFramework.CreatePatcher(ModId, "core-patches");
@@ -99,35 +96,6 @@ public class Entry
                 && card.Owner == context.Player
                 && card.Owner?.GetRelic<QueenOfHeartsRedDeckRelic>() is { } relic
                 && relic.CanDiscardAndDraw(card));
-    }
-
-    private static void RegisterKnightCovenantRightClick()
-    {
-        _knightCovenantRightClick = ModRightClickRegistry.Register<CardModel>(
-            ModId,
-            "knight_covenant_trigger_suit",
-            execute: context =>
-            {
-                if (context.Model is not CardModel card
-                    || card.Owner?.GetRelic<KnightCovenantRelic>() is not { } relic)
-                {
-                    return Task.CompletedTask;
-                }
-
-                return relic.TryTriggerSuitEffect(
-                    card,
-                    (PlayerChoiceContext?)context.PlayerChoiceContext ?? new ThrowingPlayerChoiceContext());
-            },
-            priority: 10,
-            canHandleLocal: context =>
-                context.Model is CardModel card
-                && card.Owner?.GetRelic<KnightCovenantRelic>() != null
-                && card.Enchantment is PlayingCardSuitEnchantment
-                && card.Pile?.Type == PileType.Hand,
-            canExecute: context =>
-                context.Model is CardModel card
-                && card.Owner?.GetRelic<KnightCovenantRelic>() is { } relic
-                && relic.CanTriggerSuitEffect(card));
     }
 
     private static void RegisterFirstLaunchToast()

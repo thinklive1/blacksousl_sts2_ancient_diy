@@ -17,7 +17,7 @@ namespace BlackSouls.Scripts;
 public sealed class PeterPanRelic : ModRelicTemplate
 {
     private const int CardsToRemove = 5;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/PeterPanRelic.png";
 
     public override RelicRarity Rarity => RelicRarity.Event;
 

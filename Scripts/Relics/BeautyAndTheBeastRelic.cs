@@ -18,7 +18,7 @@ public sealed class BeautyAndTheBeastRelic : ModRelicTemplate
 {
     private const int GoldCost = 20;
     private const int StrengthAmount = 3;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/BeautyAndTheBeastRelic.png";
 
     public override RelicRarity Rarity => RelicRarity.Event;
 

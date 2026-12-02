@@ -4,8 +4,9 @@
 
 | Game build | Reference assemblies | RitsuLib package | Implementation |
 | --- | --- | --- | --- |
-| Stable API target `0.111.0` | `BSchneppe.Sts2.ReferenceAssemblies` `0.111.0-beta-41cef1ea` | `STS2.RitsuLib.Compat.0.111.0` `0.6.15` | `compat/0.111.0/bs_ancient.impl.dll` |
-| Beta API target `0.113.0` | Installed game `0.113.0`, commit `16ac0fe3` | `STS2.RitsuLib` `0.6.15` | `compat/0.113.0/bs_ancient.impl.dll` |
+| Stable API target `0.111.0` | `BSchneppe.Sts2.ReferenceAssemblies` `0.111.0-beta-41cef1ea` | `STS2.RitsuLib.Compat.0.111.0` `0.6.16` | `compat/0.111.0/bs_ancient.impl.dll` |
+| Archived API target `0.113.0` | Archived game `0.113.0`, commit `16ac0fe3` | `STS2.RitsuLib.Compat.0.113.0` `0.6.16` | `compat/0.113.0/bs_ancient.impl.dll` |
+| Current API target `0.114.0` | Installed game `0.114.0`, commit `a7b9a9c0` | `STS2.RitsuLib` `0.6.16` | `compat/0.114.0/bs_ancient.impl.dll` |
 
 The root `bs_ancient.csproj` builds the 0.111 API implementation, retaining the
 `BS_BETA_1110` compilation symbol for shared API guards. Version 0.111 has moved
@@ -20,10 +21,28 @@ are shared, while code compiled against incompatible game APIs remains in
 separate assemblies.
 
 The loader selects the 0.111 implementation for `0.111.x` and `0.112.x`, and the
-0.113 implementation for `0.113.x`. Builds below `0.111.0` or at `0.114.0` or newer
+0.113 implementation for `0.113.x`, and the 0.114 implementation for `0.114.x`.
+Builds below `0.111.0` or at `0.115.0` or newer
 produce an explicit version error. Support for 0.107 was retired on 2026-11-23.
 Deployment removes only its obsolete local implementation DLL, preserving any
 legacy configuration in that directory for configuration migration.
+
+## 0.114 Implementation
+
+`compat/bs_ancient.Beta114` builds shared sources with `BS_BETA_1140` plus the
+existing 0.111/0.113 API guards. Set `Sts2Api114Root` to a matching installation
+when building elsewhere. The unqualified RitsuLib 0.6.16 package targets 0.114;
+older implementations must use their explicitly versioned Compat packages.
+
+Game 0.114 replaces the event HP-loss signature's ValueProp argument with a
+dry-run flag. Friendly Slime and Jack and the Beanstalk use `LoseEventHp` in the
+compatibility layer; only the 0.114 build passes `dryRun: false`. Combat damage
+and multiplayer configuration behavior are unchanged.
+
+Run `dotnet test tests/bs_ancient.Beta114.Tests/bs_ancient.Beta114.Tests.csproj`
+with game 0.114 installed. The 0.113 test suite now uses the archived 0.113 runtime
+instead of silently loading whatever game version is installed. Preserve its
+runtime dependencies as well as sts2.dll. The archived API is not distributed.
 
 ## 0.113 Implementation
 

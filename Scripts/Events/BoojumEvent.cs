@@ -58,7 +58,7 @@ public sealed class BoojumEvent : ModEventTemplate
     private Task Challenge()
     {
         SnarkPageRelicTrackerModifier.MarkAppeared<BoojumPageRelic>(Owner!);
-        BoojumEventEncounter encounter = (BoojumEventEncounter)ModelDb.Encounter<BoojumEventEncounter>().ToMutable();
+        EncounterModel encounter = GameApiCompat.PrepareEventEncounter(ModelDb.Encounter<BoojumEventEncounter>());
         EnterCombatWithoutExitingEvent(encounter, [], shouldResumeAfterCombat: false);
         return Task.CompletedTask;
     }

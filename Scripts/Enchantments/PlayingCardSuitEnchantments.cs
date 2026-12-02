@@ -149,6 +149,32 @@ public abstract class PlayingCardSuitEnchantment : ModEnchantmentTemplate
 
     protected abstract Task TriggerSuitEffect(PlayerChoiceContext choiceContext, Creature owner, CardPlay? cardPlay);
 
+    public override bool TryModifyEnergyCostInCombatLate(CardModel card, decimal originalCost, out decimal modifiedCost)
+    {
+        bool free = card == Card && !card.EnergyCost.CostsX && IsPokerFreePlayAvailable(card);
+        modifiedCost = free ? 0m : originalCost;
+        return free;
+    }
+
+    public override bool TryModifyStarCost(CardModel card, decimal originalCost, out decimal modifiedCost)
+    {
+        bool free = card == Card && !card.HasStarCostX && IsPokerFreePlayAvailable(card);
+        modifiedCost = free ? 0m : originalCost;
+        return free;
+    }
+
+    internal static bool IsPokerFreePlayAvailable(CardModel card)
+    {
+        if (card.Owner == null || card.Pile?.Type is not (PileType.Hand or PileType.Play))
+        {
+            return false;
+        }
+
+        // A queued card can already be in Play when its resources are paid; include it in that same hand.
+        return FindPokerHandIncludingWildcard(card.Owner, card)?.Cards
+            .Any(member => ReferenceEquals(member.Value, card)) == true;
+    }
+
     /// <summary>Returns whether the card can receive a new suit or reroll an existing suit.</summary>
     internal static bool CanReceiveOrRerollSuit(CardModel card)
     {
@@ -233,13 +259,7 @@ public abstract class PlayingCardSuitEnchantment : ModEnchantmentTemplate
         {
             PlayingCardSuit.Heart => CreatureCmd.Heal(owner, HeartHealing),
             PlayingCardSuit.Diamond => PlayerCmd.GainGold(DiamondGold, owner.Player!),
-            PlayingCardSuit.Club => PowerCmd.Apply<FlexPotionPower>(
-                choiceContext,
-                owner,
-                ClubStrength,
-                owner,
-                cardPlay?.Card,
-                false),
+            PlayingCardSuit.Club => ApplyClubStrength(choiceContext, owner, cardPlay?.Card, ClubStrength),
             PlayingCardSuit.Spade => CreatureCmd.GainBlock(
                 owner,
                 SpadeBlock,
@@ -248,6 +268,18 @@ public abstract class PlayingCardSuitEnchantment : ModEnchantmentTemplate
             _ => Task.CompletedTask
         };
     }
+
+    internal static async Task ApplyClubStrength(
+        PlayerChoiceContext choiceContext, Creature owner, CardModel? cardSource, int amount)
+    {
+        foreach (Creature target in GetClubStrengthTargets(owner))
+        {
+            await PowerCmd.Apply<FlexPotionPower>(choiceContext, target, amount, owner, cardSource, false);
+        }
+    }
+
+    internal static Creature[] GetClubStrengthTargets(Creature owner) =>
+        owner.Player?.Osty is { IsAlive: true } osty && osty != owner ? [owner, osty] : [owner];
 
     /// <summary>Resolves the selected poker hand, including wildcard-assigned suit effects.</summary>
     internal static async Task TriggerPokerHand(
@@ -327,10 +359,6 @@ public abstract class PlayingCardSuitEnchantment : ModEnchantmentTemplate
     /// <summary>Triggers this suit through the poker-table action without playing the underlying card text.</summary>
     internal Task TriggerForPokerTraining(PlayerChoiceContext choiceContext, Creature owner) =>
         TryTriggerSuitEffect(choiceContext, owner, null, consumePersistentTrigger: true);
-
-    /// <summary>Triggers this suit directly without spending its run-wide or combat trigger limits.</summary>
-    internal Task TriggerForRightClick(PlayerChoiceContext choiceContext, Creature owner) =>
-        TriggerSuitEffect(choiceContext, owner, null);
 
     private async Task TryTriggerSuitEffect(
         PlayerChoiceContext choiceContext,
@@ -437,7 +465,7 @@ public abstract class PlayingCardSuitEnchantment : ModEnchantmentTemplate
             .Select(group => group.First());
     }
 
-    private static bool TryEnchant(CardModel card, PlayingCardSuit suit, int rank)
+    internal static bool TryEnchant(CardModel card, PlayingCardSuit suit, int rank)
     {
         switch (suit)
         {
@@ -540,7 +568,7 @@ public sealed class ClubSuitEnchantment : PlayingCardSuitEnchantment
 
     protected override Task TriggerSuitEffect(PlayerChoiceContext choiceContext, Creature owner, CardPlay? cardPlay)
     {
-        return PowerCmd.Apply<FlexPotionPower>(choiceContext, owner, ClubStrength, owner, Card, false);
+        return ApplyClubStrength(choiceContext, owner, Card, ClubStrength);
     }
 }
 

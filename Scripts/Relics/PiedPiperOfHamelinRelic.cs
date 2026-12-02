@@ -16,7 +16,7 @@ namespace BlackSouls.Scripts;
 public sealed class PiedPiperOfHamelinRelic : ModRelicTemplate
 {
     private const int PoisonAmount = 4;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/PiedPiperOfHamelinRelic.png";
 
     public override RelicRarity Rarity => RelicRarity.Event;
 

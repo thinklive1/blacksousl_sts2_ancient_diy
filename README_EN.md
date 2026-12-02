@@ -4,11 +4,13 @@ A Slay the Spire 2 Ancient expansion mod. It currently adds 4 map Ancients, repl
 
 ## Requirements
 
-- RitsuLib 0.6.15 or later
+- RitsuLib 0.6.16 or later
 
 ## Game Version Compatibility
 
-One release package contains separate implementations for game APIs `0.111.0` and `0.113.0`; `0.107.1` is no longer supported. The root loader reads the game's `release_info.json` and selects the corresponding `compat/<game-version>/bs_ancient.impl.dll`; both share the PCK, assets, localization, and configuration. The `0.113.0` implementation has passed compilation and automated tests against the installed game assembly. Multiplayer and in-game asynchronous flows still require playtesting. Versions below `0.111.0` and unknown newer APIs produce an explicit compatibility error. See [Compatibility](docs/COMPATIBILITY.md) for the package layout and verification commands.
+The same Workshop package supports both the Steam default branch (`public`) and the public beta branch (`public-beta`). No separate mod download is needed when switching between them.
+
+One release package contains separate implementations for game APIs `0.111.0`, `0.113.0`, and `0.114.0`; `0.107.1` is no longer supported. The root loader reads the game's `release_info.json` and selects the corresponding `compat/<game-version>/bs_ancient.impl.dll`; all three share the PCK, assets, localization, and configuration. The 0.113 and 0.114 implementations have passed compilation and automated tests against their respective game assemblies. Multiplayer and in-game asynchronous flows still require playtesting. Versions below `0.111.0` and unknown newer APIs produce an explicit compatibility error. See [Compatibility](docs/COMPATIBILITY.md) for the package layout and verification commands.
 
 The Chinese and English game text are maintained together. Reports of awkward wording or terminology that differs from the base game are welcome.
 
@@ -61,7 +63,7 @@ Gameplay settings are saved at the start of each run. Changes made during a run 
 This category displays starting Ancient relics. These relics are not shown in the event relic pool category.
 
 - Re-Thinking Poker: may appear in Grand Guignol's starting options. Gain the Gold left over from the previous run, then choose 1 card from up to 3 valid vanilla cards from the previous deck. It will not appear without a valid previous run, if the previous run was not a vanilla character, or in multiplayer.
-- Caterpillar's Smoke: may appear in Grand Guignol's starting options. At rest sites, you may spend max HP to choose and upgrade 1 card without consuming the rest-site option. Up to 3 uses; costs 3/5/8 max HP.
+- Caterpillar's Smoke: may appear in Grand Guignol's starting options. At rest sites, you may choose and upgrade 1 card without consuming the rest-site option. Up to 5 uses; costs 0/1/3/5/8 max HP.
 - Duchess' Menu: may appear in Grand Guignol's starting options. At card rewards, you may choose to supply the reward. After 3 supplies, gain a reward based on the total quality score of the supplied card sets. Common cards are 1 point, uncommon cards 2 points, rare cards 3 points. 12 or less: 200 Gold and 1 uncommon card reward. 13-18: 300 Gold and 1 rare card reward. 19 or more: 500 Gold and 2 rare card rewards. If you obtain Driftwood, this relic is disabled.
 - Angel's Feather: may appear in Grand Guignol's starting options. The first time you take HP damage each combat, gain that much Vigor. When entering Act 2, it becomes Angel's Feather?. Angel's Feather? grants Vigor whenever you take HP damage. When entering Act 3, it becomes Brutalizing Angel's Feather. Brutalizing Angel's Feather grants Vigor whenever you take HP damage; after the first time you are damaged each combat, attacks that deal HP damage heal you, up to the amount of that first damage. A power icon shows the remaining heal amount.
 - Mabel's Soldier Piece: may appear in Grand Guignol's starting options. During Act 1, all enchantable Common and Uncommon cards in card rewards are enchanted with Ascension. After 7 nodes, an Ascension card transforms into a random card of the next higher rarity: Common to Uncommon, Uncommon to Rare. Rare cards are not enchanted, so this relic does not Ascend cards into Ancient cards.
@@ -129,7 +131,7 @@ Relics:
 - Little Mermaid's Favor: lose 30 max HP; max Energy +1.
 - Frog Princess' Favor: whenever you apply a debuff to an enemy, apply the same debuff one extra time; then there is a 20% chance to apply 1 Weak, Vulnerable, or Frail to yourself.
 - Snow White's Favor: lose 5 Dexterity at the start of combat; enemy attack damage taken is halved.
-- Cinderella's Favor: lose 3 Strength at the start of each turn; at the end of each turn, remove all debuffs from yourself.
+- Cinderella's Favor: lose 3 Strength at the start of each turn; at the end of your turn, remove all debuffs. Temporary buffs last 2 extra turns by skipping their first two owner end-of-turn stack losses or removals. Adding stacks does not refresh this extension, and its progress is saved.
 - Baphomet's Favor: prevents Energy gain. You may spend HP equal to a card's Energy cost to play it; X-cost cards resolve as if X were 3.
 - Heinlyth Wine: gain 1 matching card. Heinlyth Wine is a 2/1-cost Ancient Power with Ethereal. Playing it grants an extra-turn effect.
 - Stage End: gain 1 matching card. Stage End is a 0-cost Ancient Skill that refills your hand and Energy and grants Madness; after you play 8 non-Stage End cards, you are forcibly killed. Upgraded version removes Ethereal.
@@ -140,18 +142,20 @@ Relics:
 
 ## Lorina
 
-Lorina is an Act 2 Ancient. Her first three options randomly offer one relic from the Deck, Ace, or Queen's Command pool; the fourth option always offers Royal Chip. The first three pools currently contain 3, 3, and 3 relics, while the Royal Chip pool contains 1 relic. Lorina's relics do not enter random event relic pools and can only be obtained through Lorina's Ancient options.
+Lorina is an Act 2 Ancient. Her first three options randomly offer one relic from the Deck, Ace, or Queen's Command pool; the fourth option always offers Royal Chip. The first three pools currently contain 3, 3, and 4 relics, while the Royal Chip pool contains 1 relic. Lorina's relics do not enter random event relic pools and can only be obtained through Lorina's Ancient options.
 
 - The Red Deck of the Queen of Hearts: in each combat, up to 3 times, right-click a card in your Hand to discard it and draw 1 card.
-- The Yellow Deck of the Queen of Hearts: gain 100 Gold on pickup; after each combat victory, gain interest equal to 20% of your current Gold, up to 50 Gold.
+- The Yellow Deck of the Queen of Hearts: gain 400 Gold on pickup; after each combat victory, gain interest equal to 20% of your current Gold, up to 50 Gold.
 - The Nebula Deck of the Queen of Hearts: gain 1 additional card reward after combat, with 2 additional choices per reward (normally two separate choices of 1 card out of 5). Colorless cards join the reward pool; cards you leave unchosen will not appear in later card rewards. Empty rewards are suppressed when the pool is exhausted.
-- Base Suit effects: Hearts heal 2 HP, Diamonds grant 10 Gold, Clubs grant 4 temporary Strength for the turn, and Spades grant 6 Block. Normal triggers remain limited to once per card per combat and up to the enchanted rank over the run. Poker-hand triggers do not consume either limit.
+- Base Suit effects: Hearts heal 2 HP, Diamonds grant 10 Gold, Clubs grant you and a living Osty 4 temporary Strength for the turn, and Spades grant 6 Block. Normal triggers remain limited to once per card per combat and up to the enchanted rank over the run. Poker-hand triggers do not consume either limit.
+- Cards in the current strongest poker hand cost no fixed Energy or Stars to play. Eligibility is recalculated as the hand changes. X costs and other play requirements are unchanged.
 - The Last Ace: add 1 Last Ace to your deck. It is a 0-cost, Retain, Exhaust Ancient Skill; when played alone, it triggers all Suit effects twice, and when used in a poker hand it can count as any suit and rank, then draws 1 card.
 - The Flipped Ace: on pickup, enchant basic cards tagged as Strike or Defend with a random Suit and a random rank from 8-13.
 - The Inverted Ace: add 1 Inverted Ace to your deck. It is a 0-cost Retain Ancient Skill; at the end of combat, if it remains in your Hand, choose 2 cards to enchant with a random Suit.
 - The Queen of Hearts' Execution Order: on pickup, choose 4 Attack cards to gain Retain and the Execution enchantment.
 - The Queen of Hearts' Croquet Mallet: on pickup, add 1 Croquet Mallet to your deck. Croquet Mallet is a 0-cost, Retain, non-upgradable Ancient Attack that stays centered in your Hand; when an Attack card on one side is played, it automatically plays the nearest ordinary Attack card on the opposite side, up to 3 times per turn. Attacks with additional play conditions, such as Grand Finale, are not automatically played by the mallet.
-- The Queen of Hearts' Judgment Order: at the start of combat, take 1 extra turn. Attacks are delayed until the start of your next player turn; manually played cards still spend their resources immediately.
+- The Queen of Hearts' Judgment Order: at the start of combat, take 1 extra turn. Attacks are delayed until the end of your turn; manually played cards still spend their resources immediately.
+- Knight's Covenant: at the start of combat, shuffle 4 random cards into your Draw Pile, one Ace of each Suit (rank 1). They are free to play this combat.
 - Royal Chip: upon pickup, mark up to 12 random combat nodes in the current act. Each node has a fixed wager, penalty, condition, and reward; fulfill the condition to claim the reward, otherwise suffer the penalty. Wagers include half your current Gold, 3 Max HP, a random upgraded card, or a random non-Ancient Relic. Rewards include twice the Gold wager, 6 Max HP, two upgrade opportunities, two Common Relics, a Potion slot, card removal, card duplication, or choosing 3 cards to gain random Suit enchantments.
 
 ## Fairy Tale Relics

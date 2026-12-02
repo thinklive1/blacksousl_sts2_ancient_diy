@@ -19,7 +19,7 @@ public sealed class TheBoyWhoCriedWolfRelic : ModRelicTemplate
 {
     private const int FirstTurnStrength = 3;
     private const int SecondTurnStrength = 5;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/TheBoyWhoCriedWolfRelic.png";
 
     private int _ownerTurnCount;
 

@@ -1,6 +1,7 @@
 using System.Reflection;
 using BlackSouls.Scripts;
 using BlackSouls.Scripts.Cards;
+using BlackSouls.Scripts.Nodes.Events;
 using STS2RitsuLib;
 using STS2RitsuLib.Content;
 using STS2RitsuLib.Settings;
@@ -12,6 +13,20 @@ namespace BsAncient.Tests;
 public sealed class RitsuCompatibilityTests
 {
     [Theory]
+    [InlineData(typeof(CheshireCatPetVisuals), "res://Scripts/Nodes/Combat/CheshireCatPetVisuals.cs")]
+    [InlineData(typeof(BsAncientFullscreenBackground), "res://Scripts/Nodes/Events/BsAncientFullscreenBackground.cs")]
+    public void SceneScriptsHaveGeneratedGodotRegistration(Type scriptType, string resourcePath)
+    {
+        var path = Assert.Single(scriptType.GetCustomAttributesData(),
+            attribute => attribute.AttributeType.Name == "ScriptPathAttribute");
+        Assert.Equal(resourcePath, path.ConstructorArguments[0].Value);
+        Assert.Contains(scriptType.Assembly.GetCustomAttributesData(),
+            attribute => attribute.AttributeType.Name == "AssemblyHasScriptsAttribute");
+        Assert.NotNull(scriptType.GetMethod("InvokeGodotClassMethod",
+            BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly));
+    }
+
+    [Theory]
     [InlineData(typeof(RitsuLibFramework), "STS2-RitsuLib.Runtime")]
     [InlineData(typeof(I18N), "STS2-RitsuLib.Shared")]
     [InlineData(typeof(RitsuToastService), "STS2-RitsuLib.Ui")]
@@ -19,7 +34,7 @@ public sealed class RitsuCompatibilityTests
     public void SplitModulesAndFacadeResolvePublicTypes(Type publicType, string moduleName)
     {
         Assert.Equal(moduleName, publicType.Assembly.GetName().Name);
-        Assert.Equal(new Version(0, 6, 15, 0), publicType.Assembly.GetName().Version);
+        Assert.Equal(new Version(0, 6, 16, 0), publicType.Assembly.GetName().Version);
         Assembly facade = Assembly.Load("STS2-RitsuLib");
         Assert.Equal(publicType, facade.GetType(publicType.FullName!, throwOnError: true));
     }

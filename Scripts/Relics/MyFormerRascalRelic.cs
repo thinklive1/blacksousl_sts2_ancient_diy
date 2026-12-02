@@ -21,7 +21,7 @@ namespace BlackSouls.Scripts;
 public sealed class MyFormerRascalRelic : ModRelicTemplate
 {
     private const int StrengthGain = 5;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/MyFormerRascalRelic.png";
 
     private bool _pending = true;
 

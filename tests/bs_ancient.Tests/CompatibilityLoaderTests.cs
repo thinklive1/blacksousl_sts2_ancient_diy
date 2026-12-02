@@ -41,7 +41,7 @@ public sealed class CompatibilityLoaderTests
     [Fact]
     public void FutureHostVersionStillCannotSelectAnUnsupportedImplementation()
     {
-        var release = Entry.ReadGameRelease(null, new SemanticVersion(0, 114, 0));
+        var release = Entry.ReadGameRelease(null, new SemanticVersion(0, 115, 0));
         Assert.Throws<NotSupportedException>(() => Entry.SelectCompatibilityFolder(release));
     }
 
@@ -120,6 +120,8 @@ public sealed class CompatibilityLoaderTests
     [InlineData(0, 112, 0, "0.111.0")]
     [InlineData(0, 113, 0, "0.113.0")]
     [InlineData(0, 113, 1, "0.113.0")]
+    [InlineData(0, 114, 0, "0.114.0")]
+    [InlineData(0, 114, 1, "0.114.0")]
     public void SelectsImplementationForGameApi(int major, int minor, int patch, string expected)
     {
         var release = new Entry.GameRelease(new Version(major, minor, patch), "test");
@@ -131,7 +133,6 @@ public sealed class CompatibilityLoaderTests
     [InlineData(0, 107, 1)]
     [InlineData(0, 107, 9)]
     [InlineData(0, 110, 9)]
-    [InlineData(0, 114, 0)]
     [InlineData(0, 115, 0)]
     public void RejectsGameApisWithoutAnImplementation(int major, int minor, int patch)
     {

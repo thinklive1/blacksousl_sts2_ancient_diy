@@ -17,7 +17,7 @@ namespace BlackSouls.Scripts;
 public sealed class ThreeLittlePigsRelic : ModRelicTemplate
 {
     private const int BlockedCombats = 3;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/ThreeLittlePigsRelic.png";
 
     private int _remainingCombats = BlockedCombats;
 

@@ -10,7 +10,7 @@
     <DefineConstants>$(DefineConstants);BS_BETA_1130</DefineConstants>
     <GodotProjectDir>$(MSBuildProjectDirectory)</GodotProjectDir>
     <GodotSourceGenerators>disabled</GodotSourceGenerators>
-    <Sts2Dir Condition="'$(Sts2Dir)' == ''">D:\software\steam\steamapps\common\Slay the Spire 2</Sts2Dir>
+    <Sts2Dir Condition="'$(Sts2Dir)' == ''">$(MSBuildThisFileDirectory)..\..\archive\game-api\0.113.0</Sts2Dir>
     <Sts2DataDir>$(Sts2Dir)\data_sts2_windows_x86_64</Sts2DataDir>
   </PropertyGroup>
   <ItemGroup>
@@ -26,12 +26,13 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="STS2.RitsuLib" Version="0.6.15" />
+    <PackageReference Include="STS2.RitsuLib.Compat.0.113.0" Version="0.6.16" />
     <ProjectReference Include="..\..\compat\bs_ancient.Beta113\bs_ancient.Beta113.csproj" />
     <ProjectReference Include="..\..\compat\bs_ancient.Loader\bs_ancient.Loader.csproj" />
     <Reference Include="sts2" HintPath="$(Sts2DataDir)\sts2.dll" />
     <Reference Include="0Harmony" HintPath="$(Sts2DataDir)\0Harmony.dll" />
     <Reference Include="SmartFormat" HintPath="$(Sts2DataDir)\SmartFormat.dll" />
+    <Reference Include="System.IO.Hashing" HintPath="$(Sts2DataDir)\System.IO.Hashing.dll" />
     <None Include="$(Sts2DataDir)\Sentry*.dll;$(Sts2DataDir)\JetBrains.Annotations.dll;$(Sts2DataDir)\MonoMod.*.dll;$(Sts2DataDir)\SmartFormat*.dll;$(Sts2DataDir)\Steamworks.NET.dll;$(Sts2DataDir)\SharpGen.Runtime*.dll;$(Sts2DataDir)\Vortice.*.dll"
           Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

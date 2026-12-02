@@ -16,7 +16,7 @@ namespace BlackSouls.Scripts;
 [RegisterRelic(typeof(EventRelicPool))]
 public sealed class MermaidPrincessRelic : ModRelicTemplate
 {
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/MermaidPrincessRelic.png";
 
     public override RelicRarity Rarity => RelicRarity.Event;
 

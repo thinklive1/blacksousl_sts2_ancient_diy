@@ -18,7 +18,7 @@ namespace BlackSouls.Scripts;
 public sealed class AladdinAndTheMagicLampRelic : ModRelicTemplate
 {
     private const int VigorAmount = 3;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/AladdinAndTheMagicLampRelic.png";
 
     public override RelicRarity Rarity => RelicRarity.Event;
 

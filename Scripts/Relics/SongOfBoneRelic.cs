@@ -18,7 +18,7 @@ namespace BlackSouls.Scripts;
 [RegisterRelic(typeof(EventRelicPool))]
 public sealed class SongOfBoneRelic : ModRelicTemplate
 {
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/SongOfBoneRelic.png";
 
     private bool _playedThisCombat;
 

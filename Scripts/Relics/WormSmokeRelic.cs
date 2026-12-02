@@ -22,8 +22,8 @@ namespace BlackSouls.Scripts;
 [RegisterRelic(typeof(EventRelicPool))]
 public class WormSmokeRelic : ModRelicTemplate
 {
-    private const int MaxUses = 3;
-    private static readonly decimal[] MaxHpCosts = [3m, 5m, 8m];
+    private const int MaxUses = 5;
+    private static readonly decimal[] MaxHpCosts = [0m, 1m, 3m, 5m, 8m];
 
     private int _useCount;
 
@@ -96,7 +96,10 @@ public class WormSmokeRelic : ModRelicTemplate
         }
 
         Flash();
-        await GameApiCompat.LoseMaxHp(new ThrowingPlayerChoiceContext(), Owner.Creature, CurrentMaxHpCost);
+        if (CurrentMaxHpCost > 0)
+        {
+            await GameApiCompat.LoseMaxHp(new ThrowingPlayerChoiceContext(), Owner.Creature, CurrentMaxHpCost);
+        }
         CardCmd.Upgrade(selected, CardPreviewStyle.None);
         BlackSouls_UseCount++;
         return true;

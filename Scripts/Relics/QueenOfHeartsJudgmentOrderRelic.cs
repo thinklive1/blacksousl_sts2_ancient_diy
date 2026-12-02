@@ -1,4 +1,5 @@
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -12,7 +13,7 @@ using BlackSouls.Scripts.Services;
 
 namespace BlackSouls.Scripts;
 
-/// <summary>Grants an opening extra turn and delays manual Attacks until the next turn.</summary>
+/// <summary>Grants an opening extra turn and delays Attacks until the end of the owner's turn.</summary>
 [RegisterRelic(typeof(EventRelicPool))]
 public sealed class QueenOfHeartsJudgmentOrderRelic : ModRelicTemplate
 {
@@ -54,10 +55,11 @@ public sealed class QueenOfHeartsJudgmentOrderRelic : ModRelicTemplate
         return Task.CompletedTask;
     }
 
-    public override Task AfterPlayerTurnStartEarly(PlayerChoiceContext choiceContext, Player player)
+    public override Task BeforeSideTurnEndEarly(
+        PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
-        return player == Owner
-            ? JudgmentOrderCombatService.ResolveDelayedAttacks(choiceContext, player)
+        return side == CombatSide.Player && participants.Contains(Owner.Creature)
+            ? JudgmentOrderCombatService.ResolveDelayedAttacks(choiceContext, Owner)
             : Task.CompletedTask;
     }
 

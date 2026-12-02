@@ -24,7 +24,7 @@ public sealed class AliceThroughLookingGlassRelic : ModRelicTemplate
     private const int EnchantCount = 4;
     private const int StraightRouteCount = 3;
     private const int SingleNodeMergeThreshold = 2;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/AliceThroughLookingGlassRelic.png";
 
     private int _targetActIndex = -1;
 

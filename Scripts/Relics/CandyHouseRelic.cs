@@ -17,7 +17,7 @@ namespace BlackSouls.Scripts;
 [RegisterRelic(typeof(EventRelicPool))]
 public sealed class CandyHouseRelic : ModRelicTemplate
 {
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/CandyHouseRelic.png";
 
     private bool _triggeredThisCombat;
 

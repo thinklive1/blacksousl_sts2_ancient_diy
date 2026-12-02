@@ -12,8 +12,9 @@
     <AssemblyName>bs_ancient.impl.1130</AssemblyName>
     <RootNamespace>BlackSouls</RootNamespace>
     <DefineConstants>$(DefineConstants);BS_BETA_1110;BS_BETA_1130</DefineConstants>
-    <GodotProjectDir>$(MSBuildThisFileDirectory)..\..</GodotProjectDir>
-    <GodotSourceGenerators>disabled</GodotSourceGenerators>
+    <GodotProjectDir>$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..'))))</GodotProjectDir>
+    <!-- The SDK encodes this before project properties; refresh it for linked scene scripts. -->
+    <GodotProjectDirBase64>$([MSBuild]::ConvertToBase64('$(GodotProjectDir)'))</GodotProjectDirBase64>
     <NoWarn>$(NoWarn);RITSU013</NoWarn>
     <Sts2Api113Root Condition="'$(Sts2Api113Root)' == ''">$(MSBuildThisFileDirectory)..\..\archive\game-api\0.113.0</Sts2Api113Root>
     <Sts2Api113DataDir>$(Sts2Api113Root)\data_sts2_windows_x86_64</Sts2Api113DataDir>
@@ -23,7 +24,7 @@
     <CompilerVisibleProperty Include="GodotSourceGenerators" />
     <Compile Include="..\..\Scripts\**\*.cs" />
     <Compile Include="..\..\Properties\AssemblyInfo.cs" />
-    <PackageReference Include="STS2.RitsuLib" Version="0.6.15" />
+    <PackageReference Include="STS2.RitsuLib.Compat.0.113.0" Version="0.6.16" />
     <PackageReference Include="Nothing.STS2RitsuLib.ModAnalyzers" Version="0.7.0" PrivateAssets="all" />
     <Reference Include="sts2" HintPath="$(Sts2Api113DataDir)\sts2.dll" Private="false" />
     <Reference Include="0Harmony" HintPath="$(Sts2Api113DataDir)\0Harmony.dll" Private="false" />

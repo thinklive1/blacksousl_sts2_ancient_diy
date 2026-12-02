@@ -51,7 +51,7 @@ public abstract class FriendlySlimeRelicBase : ModRelicTemplate
     {
         if (DamageTaken > 0)
         {
-            Owner.Creature.LoseHpInternal(DamageTaken, ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.SkipHurtAnim);
+            Compatibility.GameApiCompat.LoseEventHp(Owner.Creature, DamageTaken);
         }
 
         foreach (CardModel card in await CardSelectCmd.FromDeckForEnchantment(

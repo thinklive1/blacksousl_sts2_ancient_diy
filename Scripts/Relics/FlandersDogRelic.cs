@@ -18,7 +18,7 @@ public sealed class FlandersDogRelic : ModRelicTemplate
 {
     private const int TrackingAmount = 1;
     private const int WeakDamageTakenMultiplier = 2;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FlandersDogRelic.png";
 
     public override RelicRarity Rarity => RelicRarity.Event;
 

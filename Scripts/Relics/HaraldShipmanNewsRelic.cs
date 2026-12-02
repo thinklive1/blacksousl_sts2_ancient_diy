@@ -17,7 +17,7 @@ namespace BlackSouls.Scripts;
 [RegisterRelic(typeof(EventRelicPool))]
 public sealed class HaraldShipmanNewsRelic : ModRelicTemplate
 {
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/news.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/HaraldShipmanNewsRelic.png";
     private const int HealAmount = 5;
     private bool _usedPotionThisCombat;
 

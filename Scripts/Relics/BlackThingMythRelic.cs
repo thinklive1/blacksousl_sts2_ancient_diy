@@ -12,7 +12,7 @@ namespace BlackSouls.Scripts;
 [RegisterRelic(typeof(EventRelicPool))]
 public sealed class BlackThingMythRelic : ModRelicTemplate
 {
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/MythRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/BlackThingMythRelic.png";
 
     public override RelicRarity Rarity => RelicRarity.Event;
 

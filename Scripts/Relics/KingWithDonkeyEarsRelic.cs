@@ -16,7 +16,7 @@ namespace BlackSouls.Scripts;
 public sealed class KingWithDonkeyEarsRelic : ModRelicTemplate
 {
     private const int BossDamagePercent = 50;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/KingWithDonkeyEarsRelic.png";
 
     public override RelicRarity Rarity => RelicRarity.Event;
 

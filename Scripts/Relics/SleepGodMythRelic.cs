@@ -16,7 +16,7 @@ namespace BlackSouls.Scripts;
 [RegisterRelic(typeof(EventRelicPool))]
 public sealed class SleepGodMythRelic : ModRelicTemplate
 {
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/MythRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/SleepGodMythRelic.png";
 
     public override RelicRarity Rarity => RelicRarity.Event;
 

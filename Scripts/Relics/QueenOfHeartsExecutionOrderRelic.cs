@@ -58,8 +58,12 @@ public sealed class QueenOfHeartsExecutionOrderRelic : ModRelicTemplate
                 CardsToEnchant,
                 CardsToEnchant)))
         {
-            CardCmd.ApplyKeyword(card, CardKeyword.Retain);
-            CardCmd.Enchant<ExecutionEnchantment>(card, 1m);
+            ExecutionEnchantment? applied = CardCmd.Enchant<ExecutionEnchantment>(card, 1m);
+            if (applied != null)
+            {
+                applied.BlackSouls_GrantsRetain = true;
+                applied.ModifyCard();
+            }
             NCardEnchantVfx? vfx = NCardEnchantVfx.Create(card);
             if (vfx != null)
             {

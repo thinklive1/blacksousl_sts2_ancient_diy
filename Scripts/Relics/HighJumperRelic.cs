@@ -21,7 +21,7 @@ public sealed class HighJumperRelic : ModRelicTemplate
     private const int FlutterAmount = 2;
     private const int DamageTurn = 3;
     private const int DamageAmount = 15;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/HighJumperRelic.png";
 
     private int _ownerTurnsEnded;
 

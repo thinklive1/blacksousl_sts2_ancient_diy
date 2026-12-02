@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
+using MegaCrit.Sts2.Core.Saves.Runs;
 using MegaCrit.Sts2.Core.ValueProps;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
@@ -17,6 +18,27 @@ public sealed class ExecutionEnchantment : ModEnchantmentTemplate
 {
     private bool _returnedThisPlay;
     private HashSet<Creature> _executionTargetsThisPlay = [];
+    private bool _grantsRetain;
+
+    [SavedProperty]
+    public bool BlackSouls_GrantsRetain
+    {
+        get => _grantsRetain;
+        set
+        {
+            AssertMutable();
+            _grantsRetain = value;
+        }
+    }
+
+    protected override void OnEnchant()
+    {
+        // Native card saves omit added keywords; restore the order's grant on load and downgrade.
+        if (BlackSouls_GrantsRetain && !Card.Keywords.Contains(CardKeyword.Retain))
+        {
+            Card.AddKeyword(CardKeyword.Retain);
+        }
+    }
 
     protected override void DeepCloneFields()
     {

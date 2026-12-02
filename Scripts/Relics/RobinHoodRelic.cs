@@ -19,7 +19,7 @@ namespace BlackSouls.Scripts;
 public sealed class RobinHoodRelic : ModRelicTemplate
 {
     private const int DexterityAmount = 1;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/RobinHoodRelic.png";
 
     private bool _lostHpThisCombat;
 

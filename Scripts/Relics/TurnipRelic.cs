@@ -21,7 +21,7 @@ namespace BlackSouls.Scripts;
 public sealed class TurnipRelic : ModRelicTemplate
 {
     private const int MaxFusionMaterials = 3;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/TurnipRelic.png";
 
     private bool _pending = true;
 

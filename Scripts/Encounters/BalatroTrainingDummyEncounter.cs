@@ -9,8 +9,16 @@ namespace BlackSouls.Scripts;
 
 /// <summary>Stores the selected score target and timeout state for the poker dummy combat.</summary>
 [RegisterActEncounter(typeof(Glory))]
-public sealed class BalatroTrainingDummyEncounter : ModEncounterTemplate
+public class BalatroTrainingDummyEncounter : ModEncounterTemplate
 {
+    public BalatroTrainingDummyEncounter() { }
+
+    protected BalatroTrainingDummyEncounter(int target, int tier)
+    {
+        ScoreTarget = target;
+        RewardTier = tier;
+    }
+
     public override RoomType RoomType => RoomType.Monster;
     public override bool ShouldGiveRewards => false;
     public override bool IsValidForAct(ActModel act) => false;
@@ -44,3 +52,18 @@ public sealed class BalatroTrainingDummyEncounter : ModEncounterTemplate
         PokerDeckInitialized = bool.Parse(state[nameof(PokerDeckInitialized)]);
     }
 }
+
+#if BS_BETA_1140
+// The 0.114 event synchronizer clones canonical encounters, so settings belong to distinct prototypes.
+[RegisterActEncounter(typeof(Glory))]
+public sealed class BalatroTrainingDummyMediumEncounter : BalatroTrainingDummyEncounter
+{
+    public BalatroTrainingDummyMediumEncounter() : base(600, 2) { }
+}
+
+[RegisterActEncounter(typeof(Glory))]
+public sealed class BalatroTrainingDummyHardEncounter : BalatroTrainingDummyEncounter
+{
+    public BalatroTrainingDummyHardEncounter() : base(900, 3) { }
+}
+#endif

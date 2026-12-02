@@ -16,7 +16,7 @@ namespace BlackSouls.Scripts;
 [RegisterRelic(typeof(EventRelicPool))]
 public sealed class QueenOfHeartsYellowDeckRelic : ModRelicTemplate
 {
-    private const int InitialGold = 100;
+    private const int InitialGold = 400;
     private const int InterestPercent = 20;
     private const int InterestCap = 50;
     private const string RelicIconPath =

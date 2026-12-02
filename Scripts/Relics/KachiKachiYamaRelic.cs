@@ -18,7 +18,7 @@ namespace BlackSouls.Scripts;
 [RegisterRelic(typeof(EventRelicPool))]
 public sealed class KachiKachiYamaRelic : ModRelicTemplate
 {
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/KachiKachiYamaRelic.png";
 
     public override RelicRarity Rarity => RelicRarity.Event;
 

@@ -24,7 +24,7 @@ public sealed class DarkGoatOfTheWoodsMythRelic : ModRelicTemplate
 {
     private const int CardsToEnchant = 2;
     private const int ChildCount = 4;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/MythRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/DarkGoatOfTheWoodsMythRelic.png";
 
     public override RelicRarity Rarity => RelicRarity.Event;
 

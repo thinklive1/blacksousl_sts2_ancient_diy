@@ -20,7 +20,7 @@ public sealed class GreatStagGoddessMythRelic : ModRelicTemplate
 {
     private const int CostIncrease = 1;
     private const int CardsToReturn = 1;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/MythRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/GreatStagGoddessMythRelic.png";
     private HashSet<CardModel> _cardsThatEnteredExhaust = [];
 
     protected override void DeepCloneFields()

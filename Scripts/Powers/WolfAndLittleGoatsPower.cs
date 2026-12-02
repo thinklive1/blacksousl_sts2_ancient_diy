@@ -13,7 +13,7 @@ namespace BlackSouls.Scripts;
 [RegisterPower]
 public sealed class WolfAndLittleGoatsPower : ModPowerTemplate
 {
-    private const string PowerIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string PowerIconPath = "res://bs_ancient/assets/images/powers/WolfAndLittleGoatsPower.png";
 
     private bool _hasSeenFirstOwnerTurnStart;
 

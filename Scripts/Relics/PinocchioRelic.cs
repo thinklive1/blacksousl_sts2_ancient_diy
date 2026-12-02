@@ -19,7 +19,7 @@ namespace BlackSouls.Scripts;
 [RegisterRelic(typeof(EventRelicPool))]
 public sealed class PinocchioRelic : ModRelicTemplate
 {
-    private const string PinocchioIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string PinocchioIconPath = "res://bs_ancient/assets/images/relics/PinocchioRelic.png";
 
     public override RelicRarity Rarity => RelicRarity.Event;
 

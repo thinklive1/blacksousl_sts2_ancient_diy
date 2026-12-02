@@ -19,7 +19,7 @@ namespace BlackSouls.Scripts;
 public sealed class EmperorsNewClothesRelic : ModRelicTemplate
 {
     private const int BlockedTurn = 2;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/EmperorsNewClothesRelic.png";
 
     private int _ownerTurnCount;
     private bool _blockDisabledThisTurn;

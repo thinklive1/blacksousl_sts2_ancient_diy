@@ -36,6 +36,7 @@ public class LorinaAncient : ModAncientEventTemplate
         CreateModRelicOption<QueenOfHeartsExecutionOrderRelic>(),
         CreateCroquetMalletOption(),
         CreateModRelicOption<QueenOfHeartsJudgmentOrderRelic>(),
+        CreateModRelicOption<KnightCovenantRelic>(),
         CreateModRelicOption<RoyalChipRelic>(),
     ];
 
@@ -77,7 +78,8 @@ public class LorinaAncient : ModAncientEventTemplate
         return [
             CreateModRelicOption<QueenOfHeartsExecutionOrderRelic>(),
             CreateCroquetMalletOption(),
-            CreateModRelicOption<QueenOfHeartsJudgmentOrderRelic>()
+            CreateModRelicOption<QueenOfHeartsJudgmentOrderRelic>(),
+            CreateModRelicOption<KnightCovenantRelic>(),
         ];
     }
 

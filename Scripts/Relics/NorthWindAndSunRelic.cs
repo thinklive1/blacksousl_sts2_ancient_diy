@@ -19,7 +19,7 @@ namespace BlackSouls.Scripts;
 public sealed class NorthWindAndSunRelic : ModRelicTemplate, IHealHookListener
 {
     private const int MaxTransform = 3;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/NorthWindAndSunRelic.png";
 
     public override RelicRarity Rarity => RelicRarity.Event;
 

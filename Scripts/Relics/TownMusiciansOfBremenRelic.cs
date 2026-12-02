@@ -19,7 +19,7 @@ namespace BlackSouls.Scripts;
 public sealed class TownMusiciansOfBremenRelic : ModRelicTemplate
 {
     private const int DazedCards = 5;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/FairyTaleRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/TownMusiciansOfBremenRelic.png";
 
     private bool _triggeredThisCombat;
 

@@ -20,7 +20,7 @@ public sealed class ShadowDemonessMythRelic : ModRelicTemplate
 {
     private const int TurnsPerIntangible = 4;
     private const int IntangibleAmount = 1;
-    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/MythRelic.png";
+    private const string RelicIconPath = "res://bs_ancient/assets/images/relics/ShadowDemonessMythRelic.png";
 
     private int _ownerTurnCount;
 
