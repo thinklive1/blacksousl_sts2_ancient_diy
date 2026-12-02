@@ -56,21 +56,15 @@ public static class Entry
 
     internal static string SelectCompatibilityFolder(GameRelease release)
     {
-        if (release.Version < new Version(0, 111, 0) || release.Version >= new Version(0, 115, 0))
+        return (release.Version.Major, release.Version.Minor) switch
         {
-            throw new NotSupportedException(
+            (0, 111) => "0.111.0",
+            (0, 113) => "0.113.0",
+            (0, 114) => "0.114.0",
+            _ => throw new NotSupportedException(
                 $"BS Ancient has not been compiled for game {release.DisplayName}. " +
-                "This release supports game 0.111.x, 0.113.x and 0.114.x. Use a supported game branch until a compatible release is available.");
-        }
-
-        if (release.Version >= new Version(0, 114, 0)) return "0.114.0";
-
-        if (release.Version >= new Version(0, 113, 0))
-        {
-            return "0.113.0";
-        }
-
-        return "0.111.0";
+                "This release supports game 0.111.x, 0.113.x and 0.114.x. Use a supported game branch until a compatible release is available.")
+        };
     }
 
     internal static AssemblyLoadContext ResolveImplementationLoadContext()

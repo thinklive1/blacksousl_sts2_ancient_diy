@@ -19,6 +19,7 @@
     <Sts2DataDir>$(Sts2Dir)\data_sts2_windows_x86_64</Sts2DataDir>
     <WorkshopUploadContentDir>$(MSBuildProjectDirectory)\upload\content</WorkshopUploadContentDir>
     <ModInstallDir>$(Sts2Dir)\mods\bs_ancient</ModInstallDir>
+    <PckExportDir>$(MSBuildProjectDirectory)\.godot\pck-export</PckExportDir>
     <CompatibilityBundleDir>$(IntermediateOutputPath)compatibility_bundle</CompatibilityBundleDir>
     <StableImplementationName>bs_ancient.impl.dll</StableImplementationName>
     <BetaImplementationName>bs_ancient.impl.dll</BetaImplementationName>
@@ -90,7 +91,6 @@
     <Copy SourceFiles="bs_ancient.json" DestinationFolder="$(WorkshopUploadContentDir)\" />
     <Copy SourceFiles="README.md" DestinationFolder="$(WorkshopUploadContentDir)\" />
     <Copy SourceFiles="README_EN.md" DestinationFolder="$(WorkshopUploadContentDir)\" />
-    <Copy SourceFiles="$(ModInstallDir)\bs_ancient.pck" DestinationFolder="$(WorkshopUploadContentDir)\" Condition="Exists('$(ModInstallDir)\bs_ancient.pck')" />
 
     <Message Text="Copying mod to Slay the Spire 2 mods folder..." Importance="high" />
     <MakeDir Directories="$(ModInstallDir)" />
@@ -107,14 +107,18 @@
   </Target>
 
   <!-- 手动执行 dotnet build -t:ExportPck 时，使用 Godot headless 导出 PCK。普通 dotnet build 不会触发。 -->
-  <Target Name="ExportPck" DependsOnTargets="Build;PrepareCompatibilityBundle;CopyMod">
-    <Message Text="Exporting PCK to Slay the Spire 2 mods folder..." Importance="high" />
-    <MakeDir Directories="$(ModInstallDir)\" />
-    <Exec Command="&quot;$(GodotExe)&quot; --headless --path &quot;$(MSBuildProjectDirectory)&quot; --export-pack &quot;Windows Desktop&quot; &quot;$(ModInstallDir)\bs_ancient.pck&quot;"
+  <Target Name="StageValidatedPck">
+    <Error Text="GodotExe not found: $(GodotExe)" Condition="!Exists('$(GodotExe)')" />
+    <MakeDir Directories="$(PckExportDir)" />
+    <Delete Files="$(PckExportDir)\bs_ancient.pck" />
+    <Exec Command="&quot;$(GodotExe)&quot; --headless --path &quot;$(MSBuildProjectDirectory)&quot; --export-pack &quot;Windows Desktop&quot; &quot;$(PckExportDir)\bs_ancient.pck&quot;"
       EnvironmentVariables="IsInnerGodotExport=true;MSBUILDDISABLENODEREUSE=1"
-      ContinueOnError="WarnAndContinue"
-      Condition="Exists('$(GodotExe)')" />
-    <Warning Text="GodotExe not found: $(GodotExe)" Condition="!Exists('$(GodotExe)')" />
-    <Copy SourceFiles="$(ModInstallDir)\bs_ancient.pck" DestinationFolder="$(WorkshopUploadContentDir)\" Condition="Exists('$(ModInstallDir)\bs_ancient.pck')" />
+      Timeout="60000" />
+    <Error Text="Godot did not produce a new PCK." Condition="!Exists('$(PckExportDir)\bs_ancient.pck')" />
+    <Exec Command="&quot;$(GodotExe)&quot; --headless --main-pack &quot;$(PckExportDir)\bs_ancient.pck&quot; --script &quot;$(MSBuildProjectDirectory)\tests\verify_release_pack.gd&quot; -- &quot;$(MSBuildProjectDirectory)&quot;" Timeout="60000" />
+  </Target>
+  <Target Name="ExportPck" DependsOnTargets="StageValidatedPck;Build;PrepareCompatibilityBundle;CopyMod">
+    <Copy SourceFiles="$(PckExportDir)\bs_ancient.pck" DestinationFolder="$(ModInstallDir)\" />
+    <Copy SourceFiles="$(PckExportDir)\bs_ancient.pck" DestinationFolder="$(WorkshopUploadContentDir)\" />
   </Target>
 </Project>

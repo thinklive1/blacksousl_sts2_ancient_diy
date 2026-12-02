@@ -12,6 +12,16 @@ namespace BsAncient.Tests;
 
 public sealed class CombatGuardRegressionTests
 {
+    [Theory]
+    [InlineData(MegaCrit.Sts2.Core.Entities.Cards.PileType.Discard, false, false)]
+    [InlineData(MegaCrit.Sts2.Core.Entities.Cards.PileType.Discard, true, true)]
+    [InlineData(MegaCrit.Sts2.Core.Entities.Cards.PileType.Hand, false, true)]
+    [InlineData(MegaCrit.Sts2.Core.Entities.Cards.PileType.Exhaust, false, true)]
+    [InlineData(MegaCrit.Sts2.Core.Entities.Cards.PileType.Draw, false, true)]
+    public void JudgmentPreservesCardsThatMovedOrWerePlayedAgain(
+        MegaCrit.Sts2.Core.Entities.Cards.PileType pile, bool queuedAgain, bool useDupe)
+        => Assert.Equal(useDupe, JudgmentOrderCombatService.NeedsResolutionDupe(pile, queuedAgain));
+
     [Fact]
     public void UnicornReflectionIsNotAnAttackAndDoesNotSuppressDamageHooks()
     {

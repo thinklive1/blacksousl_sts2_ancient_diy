@@ -71,7 +71,8 @@ internal static class JudgmentOrderCombatService
                     DelayedAttacks[owner] = attacks;
                 }
 
-                attacks.Enqueue(new PendingAttack(card, target));
+                attacks.Enqueue(new PendingAttack(card, target,
+                    card.EnergyCost.CostsX ? card.EnergyCost.CapturedXValue : 0, card.LastStarsSpent));
             }
 
             owner.GetRelic<QueenOfHeartsJudgmentOrderRelic>()?.Flash();
@@ -95,6 +96,7 @@ internal static class JudgmentOrderCombatService
         while (!player.Creature.IsDead && !CombatManager.Instance.IsOverOrEnding)
         {
             PendingAttack? pending;
+            bool queuedAgain;
             lock (DelayedAttacks)
             {
                 if (!DelayedAttacks.TryGetValue(player, out Queue<PendingAttack>? attacks)
@@ -103,6 +105,7 @@ internal static class JudgmentOrderCombatService
                     DelayedAttacks.Remove(player);
                     return;
                 }
+                queuedAgain = attacks.Any(next => ReferenceEquals(next.Card, pending.Card));
             }
 
             CardModel card = pending.Card;
@@ -115,6 +118,13 @@ internal static class JudgmentOrderCombatService
             }
 
             Creature? target = pending.Target is { IsAlive: true } ? pending.Target : null;
+            if (NeedsResolutionDupe(card.Pile.Type, queuedAgain))
+            {
+                // The paid play is still owed, but no longer owns the physical card.
+                card = card.CreateDupe(player);
+            }
+            if (card.EnergyCost.CostsX) card.EnergyCost.CapturedXValue = pending.EnergyX;
+            if (card.HasStarCostX) card.LastStarsSpent = pending.Stars;
             using (AllowImmediatePlay(card))
             {
                 await CardCmd.AutoPlay(
@@ -143,7 +153,10 @@ internal static class JudgmentOrderCombatService
         }
     }
 
-    private sealed record PendingAttack(CardModel Card, Creature? Target);
+    internal static bool NeedsResolutionDupe(PileType pile, bool queuedAgain) =>
+        pile != PileType.Discard || queuedAgain;
+
+    private sealed record PendingAttack(CardModel Card, Creature? Target, int EnergyX, int Stars);
 
     internal static bool IsImmediatePlay(CardModel card)
     {
