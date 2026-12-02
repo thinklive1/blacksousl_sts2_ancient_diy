@@ -113,7 +113,8 @@ public sealed class BloodOathTests : IDisposable
         int transform = body.FindIndex(i => i.operand is MethodInfo m && m.Name == "Transform");
         int energy = body.FindIndex(i => i.operand is MethodInfo m && m.Name == "GainEnergy");
         Assert.True(select >= 0 && create > select && transform > create && energy > transform);
-        Assert.Contains(body, i => i.operand is MethodInfo m && m.Name == "get_CombatCardGeneration");
+        Assert.Equal(typeof(BloodFeudCard), ((MethodInfo)body[create].operand).GetGenericArguments().Single());
+        Assert.DoesNotContain(body, i => i.operand is MethodInfo m && m.Name == "get_CombatCardGeneration");
         Assert.Contains(body, i => i.operand is MethodInfo m && m.Name == "get_IsTransformable");
         Assert.Contains(body, i => i.operand is MethodInfo m && m.Name == "get_IsOverOrEnding");
         Assert.DoesNotContain(body, i => i.operand is MethodInfo m
@@ -133,9 +134,12 @@ public sealed class BloodOathTests : IDisposable
         using var cards = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "cards.json")));
         using var powers = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "powers.json")));
         Assert.Equal(name, cards.RootElement.GetProperty("STS2DIY_CARD_BLOOD_OATH_CARD.title").GetString());
-        Assert.Contains(language == "zhs" ? "诅咒" : "Curse",
+        string feud = language == "zhs" ? "血仇" : "Blood Feud";
+        Assert.Equal(feud, cards.RootElement.GetProperty("STS2DIY_CARD_BLOOD_FEUD_CARD.title").GetString());
+        Assert.Contains(feud,
             cards.RootElement.GetProperty("STS2DIY_CARD_BLOOD_OATH_CARD.description").GetString());
-        Assert.Contains("{Energy:diff()}", cards.RootElement.GetProperty("STS2DIY_CARD_BLOOD_OATH_CARD.description").GetString());
+        Assert.Contains("{DoomPower}", cards.RootElement.GetProperty("STS2DIY_CARD_BLOOD_FEUD_CARD.description").GetString());
+        Assert.Contains("{Energy:energyIcons()}", cards.RootElement.GetProperty("STS2DIY_CARD_BLOOD_OATH_CARD.description").GetString());
         Assert.DoesNotContain(language == "zhs" ? "失去" : "lose HP",
             cards.RootElement.GetProperty("STS2DIY_CARD_BLOOD_OATH_CARD.description").GetString()!);
         Assert.Contains("{HpToRestore}", powers.RootElement
@@ -143,6 +147,21 @@ public sealed class BloodOathTests : IDisposable
         // Native dumb tooltips overwrite Amount; the saved debt uses a separate variable.
         var getter = PatchProcessor.GetOriginalInstructions(typeof(BloodOathRecoveryPower).GetProperty("Description")!.GetMethod!);
         Assert.Contains(getter, i => Equals(i.operand, "HpToRestore"));
+    }
+
+    [Fact]
+    public async Task BloodFeudUsesPlayableCurseKeywordsAndIgnoresOtherCardsExhausting()
+    {
+        var feud = (BloodFeudCard)RuntimeHelpers.GetUninitializedObject(typeof(BloodFeudCard));
+        Assert.Equal(new[] { CardKeyword.Ethereal, CardKeyword.Exhaust }, feud.CanonicalKeywords);
+        Assert.Equal(0, feud.MaxUpgradeLevel);
+        Assert.False(feud.CanBeGeneratedInCombat);
+        Assert.False(feud.CanBeGeneratedByModifiers);
+        var amount = Assert.Single((IEnumerable<MegaCrit.Sts2.Core.Localization.DynamicVars.DynamicVar>)
+            AccessTools.Property(typeof(BloodFeudCard), "CanonicalVars").GetValue(feud)!);
+        Assert.Equal(nameof(DoomPower), amount.Name);
+        Assert.Equal(9m, amount.BaseValue);
+        await feud.AfterCardExhausted(new ThrowingPlayerChoiceContext(), CreatePlayer().Card, causedByEthereal: true);
     }
 
     private static Task Record(BloodOathRecoveryPower power, Creature receiver, AbstractModel source, int lost, int overkill = 0) =>

@@ -2,6 +2,8 @@
 
 A standalone Slay the Spire 2 mod focused on Doom, self-inflicted Doom, and Osty. Changes to existing cards replace their effects rather than adding duplicate cards.
 
+The same Workshop package supports both the Steam default branch (`public`) and the public beta branch (`public-beta`). It automatically selects the implementation for game version `0.111.x`, `0.113.x`, or `0.114.x`.
+
 Soul Storm is reworked as a 1-Energy Rare Attack dealing 6 damage. For each Soul in the Exhaust Pile when played, generate a new Soul in the discard pile (random positions in the draw pile when upgraded). Existing exhausted Souls are not moved or cloned.
 
 Devour Life is reworked as a 1-Energy Rare Power: before drawing each turn, ALL enemies lose 1 HP and one Soul per living enemy is added to the discard pile (random positions in the draw pile when upgraded). Enemy count is captured before HP loss. Multiple copies stack; normal and upgraded copies retain their respective destinations. Playing Souls no longer triggers Summon through this Power.
@@ -9,7 +11,7 @@ Devour Life is reworked as a 1-Energy Rare Power: before drawing each turn, ALL 
 ## Content
 
 - Reworks Shroud and Negative Pulse.
-- Increases Doom applied by vanilla cards and their ongoing effects to 150% of the original amount. The applier also receives one third of the original amount as Doom. Both values are rounded down.
+- Increases Doom applied by vanilla cards and their ongoing effects to 150% of the original amount. The applier receives one third of the unupgraded base amount as Doom. Stacked Countdown and Oblivion use the sum of their unupgraded base amounts, and Reaper Form still uses actual damage dealt. Round down.
 - Neurosurge, Death, and Underworld, including their ongoing powers, keep their vanilla Doom behavior: no amplification and no additional self-inflicted Doom.
 - Area cards apply this additional self-inflicted Doom once per play, not once per enemy. This additional Doom is not amplified again.
 - Adds thirteen cards: Death and Life's Pact, Negative Energy Absorption, Together Unto Death, Endless Hatred, Blood Oath, Dark Ritual, Poisoned Draught, Borrowed Body, Soul Phantom, Shared Vengeance, Partner, Void Passage, and Negative Energy Infusion. Soul Phantom replaces Haunt in the normal card pool.
@@ -38,11 +40,11 @@ Soul Phantom replaces Haunt in the normal card pool. It is a 1-Energy Uncommon P
 
 Shroud is a 1-Energy Uncommon Power: every 4 Doom applications grant 1 Energy, or 2 when upgraded. Its cost and trigger interval do not change on upgrade. Additional plays stack the Energy reward and share the same progress counter.
 
-Negative Pulse grants 7 (9) Block and applies 16 (22) Doom to all enemies and 3 (5) Doom to yourself. It does not apply Doom to allies or Osty. The self-inflicted Doom occurs once per play, regardless of enemy count.
+Negative Pulse grants 7 (9) Block and applies 16 (22) Doom to all enemies and 3 Doom to yourself, upgraded or not. It does not apply Doom to allies or Osty. The self-inflicted Doom occurs once per play, regardless of enemy count.
 
 Endless Hatred: Osty deaths grant 50% (75%) multiplicative damage from the next turn. Deaths on consecutive turns build the multiplier; multiple deaths in one turn count separately. Normal copies progress through 1.5x, 2.25x, and 3.375x. A turn without a death resets the bonus to one stack next turn: 1.5x, or 1.75x when upgraded. Further deaths build from that stack. There is no bonus before the first death. Active and pending death counts are saved. Osty displays the original Rage icon; the cumulative percentage is displayed rounded down to a whole number, while the damage multiplier retains full precision. This marker is visual only and does not multiply damage again.
 
-Blood Oath is a 0-Energy Uncommon Skill: transform a transformable card in your hand into a random Curse, then gain 2 (3) Energy. Only the combat copy changes; your permanent deck is unaffected. Failed transformations grant no Energy. Upgrading no longer reduces its cost. The old HP loss and Block effects are removed, while recovery debt already present in older saves can still be repaid after combat. Its portrait is unchanged.
+Blood Oath is a 0-Energy Uncommon Skill: transform a card in your hand into Blood Feud, then gain 2 (3) Energy. The transformation lasts for this combat only. Blood Feud is a playable 0-Energy Curse with Ethereal and Exhaust. When Exhausted, it applies 9 Doom to all living creatures except Osty. Recovery debt from older saves can still be repaid after combat.
 
 Dark Ritual is a 1-Energy Uncommon Power with Ethereal: at the start of your turn, lose 1 Max HP and Summon 8 (10). It first triggers on your next turn. Each played copy resolves independently and pays its own Max HP cost, which is not refunded after combat. It has its own card portrait and a forbidden sacrificial seal status icon.
 
@@ -52,7 +54,7 @@ Blight Strike now deals 9 (12) base damage plus half your current Doom, rounded 
 
 Borrowed Body is a 0-Energy Uncommon Skill with Exhaust; upgrading adds Retain. It can only be played when your Doom is at least your current HP, and immediately transfers all your Doom to all enemies, then grants 1 Intangible. Each enemy receives the full amount without the vanilla amplification or backlash rules. It does not take Doom from allies or Osty, and autoplay cannot bypass its condition. It uses custom card art.
 
-Negative Energy Absorption is a 1-Energy Common Skill: choose an enemy, transfer half its Doom to yourself, and gain that much Block, rounding down. Other enemies are unaffected. It has Exhaust; upgrading removes Exhaust.
+Negative Energy Absorption is a 1-Energy Common Skill: remove half of an enemy's Doom, rounded down, and gain that much Block. It does not apply Doom to you or affect other enemies. It has Exhaust; upgrading removes Exhaust.
 
 Reaper Form retains the modified Doom and backlash rules, and also prevents its owner from dying to Doom while the power is active. It does not clear Doom, protect allies, or prevent damage or death from other sources.
 

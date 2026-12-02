@@ -19,12 +19,10 @@ namespace Sts2Diy.Tests;
 public sealed class NegativeEnergyAbsorptionTests : IDisposable
 {
     private readonly Harmony _harmony = new("sts2diy.tests.absorption");
-    private static readonly List<(Creature Target, decimal Amount)> Absorbed = [];
     private static decimal _block;
 
     public NegativeEnergyAbsorptionTests()
     {
-        Absorbed.Clear();
         _block = 0;
         var machine = AccessTools.Method(typeof(NegativeEnergyAbsorptionCard), "OnPlay")
             .GetCustomAttribute<AsyncStateMachineAttribute>()!.StateMachineType;
@@ -42,16 +40,14 @@ public sealed class NegativeEnergyAbsorptionTests : IDisposable
     [InlineData(5, 2)]
     [InlineData(10, 5)]
     [InlineData(15, 7)]
-    public async Task AbsorbsOnlyTheChosenEnemyAndRoundsDown(int doom, int amount)
+    public async Task ConvertsOnlyTheChosenEnemysDoomToBlockWithoutApplyingSelfDoom(int doom, int amount)
     {
         var fixture = Fixture(doom);
         await Play(fixture.Card, fixture.Enemy);
         Assert.Equal(doom - amount, fixture.Enemy.GetPowerAmount<DoomPower>());
-        Assert.Equal(8 + amount, fixture.Player.Creature.GetPowerAmount<DoomPower>());
+        Assert.Equal(8, fixture.Player.Creature.GetPowerAmount<DoomPower>());
         Assert.Equal(30, fixture.OtherEnemy.GetPowerAmount<DoomPower>());
         Assert.Equal((decimal)amount, _block);
-        Assert.Equal(amount > 0 ? 1 : 0, Absorbed.Count);
-        if (amount > 0) Assert.Equal((fixture.Player.Creature, (decimal)amount), Absorbed[0]);
     }
 
     [Theory]
@@ -65,7 +61,6 @@ public sealed class NegativeEnergyAbsorptionTests : IDisposable
         await Play(fixture.Card, fixture.Enemy);
         Assert.Equal(10, fixture.Enemy.GetPowerAmount<DoomPower>());
         Assert.Equal(8, fixture.Player.Creature.GetPowerAmount<DoomPower>());
-        Assert.Empty(Absorbed);
         Assert.Equal(0m, _block);
     }
 
@@ -123,7 +118,6 @@ public sealed class NegativeEnergyAbsorptionTests : IDisposable
         Assert.IsType<NegativeEnergyAbsorptionCard>(source);
         Assert.Same(source.Owner.Creature, target);
         Assert.Same(target, applier);
-        Absorbed.Add((target, amount));
         DoomPower doom = target.GetPower<DoomPower>()!;
         AccessTools.Field(typeof(PowerModel), "_amount").SetValue(doom, doom.Amount + (int)amount);
         return Task.FromResult<DoomPower?>(doom);

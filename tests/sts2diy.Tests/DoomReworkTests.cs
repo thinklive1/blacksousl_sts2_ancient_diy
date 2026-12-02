@@ -39,14 +39,12 @@ public sealed class DoomReworkTests
     [InlineData(10, 10, 3)]
     [InlineData(10, 60, 3)]
     [InlineData(10, 110, 3)]
-    [InlineData(15, 15, 5)]
-    [InlineData(15, 65, 5)]
-    [InlineData(15, 115, 5)]
+    [InlineData(15, 15, 3)]
+    [InlineData(15, 65, 3)]
+    [InlineData(15, 115, 3)]
     public void NoEscapeBacklashAndPreviewUseOnlyTheBaseDoom(int baseDoom, int calculatedDoom, int expected)
     {
-        var card = (NoEscape)RuntimeHelpers.GetUninitializedObject(typeof(NoEscape));
-        AccessTools.Field(typeof(CardModel), "_dynamicVars").SetValue(card,
-            new DynamicVarSet([new CalculationBaseVar(baseDoom)]));
+        CardModel card = CreateCard(typeof(NoEscape), new CalculationBaseVar(10), new CalculationBaseVar(baseDoom));
         MethodInfo rule = Rules.GetMethod("BacklashForCard", BindingFlags.Static | BindingFlags.NonPublic)!;
         Assert.Equal((decimal)expected, rule.Invoke(null, [(decimal)calculatedDoom, card]));
         Assert.Equal(Math.Floor(calculatedDoom * 1.5m), InvokeRule("Scale", calculatedDoom));
@@ -55,18 +53,49 @@ public sealed class DoomReworkTests
         Type patch = Patches.GetNestedType("DoomDescriptionPatch", BindingFlags.NonPublic)!;
         patch.GetMethod("Postfix", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [card, description]);
         Assert.Equal((decimal)expected, description.Variables["DiySelfDoom"]);
+        Assert.Equal(Math.Floor(baseDoom * 1.5m), description.Variables["DiyDoom"]);
         Assert.Contains(PatchProcessor.GetOriginalInstructions(
             Rules.GetMethod("ApplyBacklash", BindingFlags.Static | BindingFlags.NonPublic)!),
             i => Equals(i.operand, rule));
     }
 
-    [Fact]
-    public void OtherCardsStillUseTheirOriginalAppliedAmountForBacklash()
+    [Theory]
+    [InlineData(typeof(NegativePulse), 11, 15, 3)]
+    [InlineData(typeof(Scourge), 13, 16, 4)]
+    [InlineData(typeof(Deathbringer), 21, 26, 7)]
+    [InlineData(typeof(EndOfDays), 29, 37, 9)]
+    [InlineData(typeof(Countdown), 6, 9, 2)]
+    [InlineData(typeof(Oblivion), 3, 4, 1)]
+    public void UpgradedCardsUseCanonicalValuesForBacklash(Type type, int original, int upgraded, int expected)
     {
         MethodInfo rule = Rules.GetMethod("BacklashForCard", BindingFlags.Static | BindingFlags.NonPublic)!;
-        var card = (Scourge)RuntimeHelpers.GetUninitializedObject(typeof(Scourge));
-        Assert.Equal(20m, rule.Invoke(null, [60m, card]));
+        DynamicVar Doom(int amount) => type == typeof(Countdown)
+            ? new PowerVar<CountdownPower>(amount)
+            : new PowerVar<DoomPower>(amount);
+        CardModel card = CreateCard(type, Doom(original), Doom(upgraded));
+        Assert.Equal((decimal)expected, rule.Invoke(null, [(decimal)upgraded, card]));
         Assert.Equal(20m, rule.Invoke(null, [60m, null]));
+
+        var description = new LocString("cards", "test.description");
+        var postfix = AccessTools.Method(Patches.GetNestedType("DoomDescriptionPatch", BindingFlags.NonPublic)!, "Postfix");
+        postfix.Invoke(null, [card, description]);
+        Assert.Equal((decimal)expected, description.Variables["DiySelfDoom"]);
+        Assert.Equal(Math.Floor(upgraded * 1.5m), description.Variables["DiyDoom"]);
+    }
+
+    [Fact]
+    public void DelayedDoomKeepsEachStacksBaseAmountAndOldOblivionSnapshots()
+    {
+        Type type = Rules.GetNestedType("DelayedDoomAmounts", BindingFlags.NonPublic)!;
+        object amounts = Activator.CreateInstance(type, nonPublic: true)!;
+        var record = AccessTools.Method(type, "Record");
+        var withoutUpgrade = AccessTools.Method(type, "WithoutUpgrade");
+        record.Invoke(amounts, [0, 9, 3m]);
+        record.Invoke(amounts, [9, 15, 0m]);
+        record.Invoke(amounts, [15, 24, 3m]);
+        Assert.Equal(6m, withoutUpgrade.Invoke(amounts, [9m]));
+        Assert.Equal(12m, withoutUpgrade.Invoke(amounts, [15m]));
+        Assert.Equal(18m, withoutUpgrade.Invoke(amounts, [24m]));
     }
 
     [Theory]
@@ -97,8 +126,11 @@ public sealed class DoomReworkTests
         foreach (MethodBase target in targets)
         {
             var original = PatchProcessor.GetOriginalInstructions(target).ToArray();
-            var expectedCalls = original.Where(IsDoomCall).Select(i => (MethodInfo)i.operand).ToArray();
-            var result = ((IEnumerable<CodeInstruction>)rewrite.Invoke(null, [original])!).ToArray();
+            var expectedCalls = original.Where(i => i.operand is MethodInfo m && m.DeclaringType == typeof(PowerCmd)
+                && m.Name == "Apply" && m.IsGenericMethod && m.GetGenericArguments()[0] is var power
+                && (power == typeof(DoomPower) || power == typeof(CountdownPower) || power == typeof(OblivionPower)))
+                .Select(i => (MethodInfo)i.operand).ToArray();
+            var result = ((IEnumerable<CodeInstruction>)rewrite.Invoke(null, [original, target])!).ToArray();
             Assert.DoesNotContain(result, IsDoomCall);
             var replacements = result.Where(i => i.operand is MethodInfo m && m.DeclaringType == Rules)
                 .Select(i => (MethodInfo)i.operand).ToArray();
@@ -106,8 +138,9 @@ public sealed class DoomReworkTests
             for (int i = 0; i < replacements.Length; i++)
             {
                 Assert.Equal(expectedCalls[i].ReturnType, replacements[i].ReturnType);
-                Assert.Equal(expectedCalls[i].GetParameters().Select(p => p.ParameterType),
-                    replacements[i].GetParameters().Select(p => p.ParameterType));
+                IEnumerable<Type> parameters = expectedCalls[i].GetParameters().Select(p => p.ParameterType);
+                if (replacements[i].Name == "ApplyDelayedDoom") parameters = parameters.Append(typeof(PowerModel));
+                Assert.Equal(parameters, replacements[i].GetParameters().Select(p => p.ParameterType));
             }
         }
     }
@@ -212,6 +245,18 @@ public sealed class DoomReworkTests
 
     private static decimal InvokeRule(string name, int amount) =>
         (decimal)Rules.GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [(decimal)amount])!;
+
+    private static CardModel CreateCard(Type type, DynamicVar baseVar, DynamicVar upgradedVar)
+    {
+        var canonical = (CardModel)RuntimeHelpers.GetUninitializedObject(type);
+        var card = (CardModel)RuntimeHelpers.GetUninitializedObject(type);
+        FieldInfo vars = AccessTools.Field(typeof(CardModel), "_dynamicVars");
+        vars.SetValue(canonical, new DynamicVarSet([baseVar]));
+        vars.SetValue(card, new DynamicVarSet([upgradedVar]));
+        AccessTools.Field(typeof(AbstractModel), "<IsMutable>k__BackingField").SetValue(card, true);
+        AccessTools.Field(typeof(CardModel), "_canonicalInstance").SetValue(card, canonical);
+        return card;
+    }
 
     private static bool IsDoomCall(CodeInstruction instruction) =>
         instruction.operand is MethodInfo m && m.DeclaringType == typeof(PowerCmd) && m.Name == "Apply"

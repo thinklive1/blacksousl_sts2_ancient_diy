@@ -32,7 +32,7 @@ public sealed class DeathLifePactCard : ModCardTemplate
     protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }
 
-/// <summary>Absorbs half of the chosen enemy's Doom into the player and converts it to Block.</summary>
+/// <summary>Converts half of the chosen enemy's Doom into Block.</summary>
 [RegisterCard(typeof(NecrobinderCardPool))]
 public sealed class NegativeEnergyAbsorptionCard : ModCardTemplate
 {
@@ -56,7 +56,6 @@ public sealed class NegativeEnergyAbsorptionCard : ModCardTemplate
         DoomPower? doom = enemy.GetPower<DoomPower>();
         if (doom == null) return;
         await PowerCmd.ModifyAmount(context, doom, -absorbed, Owner.Creature, this);
-        await PowerCmd.Apply<DoomPower>(context, Owner.Creature, absorbed, Owner.Creature, this);
         await CreatureCmd.GainBlock(Owner.Creature, absorbed, MegaCrit.Sts2.Core.ValueProps.ValueProp.Unpowered, cardPlay);
     }
 
