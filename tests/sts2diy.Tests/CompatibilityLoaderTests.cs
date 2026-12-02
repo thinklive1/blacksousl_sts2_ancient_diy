@@ -10,7 +10,6 @@ public sealed class CompatibilityLoaderTests
     [Theory]
     [InlineData(111, 0, "0.111.0")]
     [InlineData(111, 1, "0.111.0")]
-    [InlineData(112, 0, "0.111.0")]
     [InlineData(113, 0, "0.113.0")]
     [InlineData(113, 1, "0.113.0")]
     [InlineData(114, 0, "0.114.0")]
@@ -21,6 +20,7 @@ public sealed class CompatibilityLoaderTests
     [Theory]
     [InlineData(107)]
     [InlineData(110)]
+    [InlineData(112)]
     [InlineData(115)]
     public void UnsupportedApisAreRejectedInsteadOfGuessing(int minor) =>
         Assert.Throws<NotSupportedException>(() => Loader.SelectCompatibilityFolder(new(new Version(0, minor, 0), "test")));
