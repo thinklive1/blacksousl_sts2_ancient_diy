@@ -87,7 +87,7 @@ Relics:
 - Dream of Kadath: rest sites only allow resting. Resting heals an additional 30% max HP and randomly upgrades 2 cards.
 - Fairy-Tale Writer's Quill Pen: gain 1 Power of Rewrite. Power of Rewrite is a 3-cost Attack with Retain. It deals 39 damage, removes all debuffs from you, and exhausts; upgraded version deals 48 damage.
 - White Rabbit's Hairband: at end of turn, if the enemy's total attack damage is at least your current HP, Block, Plated Armor, and Osty current HP combined, immediately gain 1 extra turn. Once per combat.
-- Unicorn Royal Crest: gain 2 Dexterity at the start of combat. Whenever an enemy attack deals no HP damage to you, immediately deal equal counterattack damage to that enemy.
+- Unicorn Royal Crest: gain 2 Dexterity at the start of combat. When you fully block an enemy attack or Osty absorbs all its unblocked damage for you, deal that much damage back to the enemy.
 - Lion Royal Crest: enemies cannot gain Block, Buffer, Plated Armor, or Intangible. Whenever an enemy gains a positive power, gain 1 Strength.
 - White Rabbit's Oath: at the start of turn, if your HP is below 50%, gain 1 Energy. The first time this triggers each combat, gain 3 Regen.
 - White Queen's Soldier Piece: changes the first 5 map rows of the current act to 4 normal combats and 1 elite combat, preserving the original paths. After completing all trials, promotes into White Queen.

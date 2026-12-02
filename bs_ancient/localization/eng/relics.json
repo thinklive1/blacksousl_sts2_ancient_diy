@@ -172,7 +172,7 @@
 	"BS_ANCIENT_RELIC_UNICORN_ROYAL_CREST_RELIC.title": "Unicorn's Royal Crest",
 	"BS_ANCIENT_RELIC_UNICORN_ROYAL_CREST_RELIC.description": "At the start of combat, gain [blue]{DexterityPower}[/blue] [gold]Dexterity[/gold]; counterattack when enemy attacks deal no unblocked damage.",
 	"BS_ANCIENT_RELIC_UNICORN_ROYAL_CREST_RELIC.details.title": "Unicorn's Royal Crest",
-	"BS_ANCIENT_RELIC_UNICORN_ROYAL_CREST_RELIC.details.description": "At the start of combat, gain [blue]{DexterityPower}[/blue] [gold]Dexterity[/gold]. Whenever an enemy attack deals no unblocked damage to you or Osty, immediately deal counterattack damage equal to that attack.",
+	"BS_ANCIENT_RELIC_UNICORN_ROYAL_CREST_RELIC.details.description": "At the start of combat, gain [blue]{DexterityPower}[/blue] [gold]Dexterity[/gold]. When you fully block an enemy attack or Osty absorbs all its unblocked damage for you, immediately deal damage equal to that attack back to the enemy.",
 	"BS_ANCIENT_RELIC_UNICORN_ROYAL_CREST_RELIC.flavor": "Let us protect an equal and pure world together.",
 	"BS_ANCIENT_RELIC_LION_ROYAL_CREST_RELIC.title": "Lion's Royal Crest",
 	"BS_ANCIENT_RELIC_LION_ROYAL_CREST_RELIC.description": "Prevent enemies from gaining defensive effects; when an enemy gains a buff, gain [blue]{StrengthPower}[/blue] [gold]Strength[/gold].",

@@ -3,15 +3,45 @@ using System.Runtime.CompilerServices;
 using BlackSouls.Scripts;
 using BlackSouls.Scripts.Cards;
 using BlackSouls.Scripts.Services;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models.Cards;
+using MegaCrit.Sts2.Core.Models.Monsters;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace BsAncient.Tests;
 
 public sealed class CombatGuardRegressionTests
 {
+    [Theory]
+    [InlineData(true, true, 8, 0, true)]
+    [InlineData(true, true, 8, 1, false)]
+    [InlineData(true, true, 0, 0, false)]
+    [InlineData(true, false, 8, 0, false)]
+    [InlineData(false, true, 8, 0, false)]
+    public void UnicornOnlyCountsFullAbsorptionByTheOwnersOsty(
+        bool aimedAtOwner, bool ownOsty, int absorbed, int overflow, bool expected)
+    {
+        var owner = (Player)RuntimeHelpers.GetUninitializedObject(typeof(Player));
+        var playerCreature = (Creature)RuntimeHelpers.GetUninitializedObject(typeof(Creature));
+        var osty = (Creature)RuntimeHelpers.GetUninitializedObject(typeof(Creature));
+        typeof(Player).GetField("<Creature>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(owner, playerCreature);
+        typeof(Creature).GetField("<Monster>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(osty, RuntimeHelpers.GetUninitializedObject(typeof(Osty)));
+        osty.PetOwner = ownOsty ? owner : (Player)RuntimeHelpers.GetUninitializedObject(typeof(Player));
+        var result = new DamageResult(osty, ValueProp.Move)
+        {
+            UnblockedDamage = absorbed,
+            OverkillDamage = overflow,
+            WasTargetKilled = true
+        };
+
+        Assert.Equal(expected, UnicornRoyalCrestRelic.WasAbsorbedByOsty(
+            owner, aimedAtOwner ? playerCreature : osty, result));
+    }
+
     [Theory]
     [InlineData(MegaCrit.Sts2.Core.Entities.Cards.PileType.Discard, false, false)]
     [InlineData(MegaCrit.Sts2.Core.Entities.Cards.PileType.Discard, true, true)]

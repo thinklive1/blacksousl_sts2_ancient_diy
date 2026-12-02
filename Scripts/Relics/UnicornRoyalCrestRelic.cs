@@ -1,10 +1,12 @@
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Monsters;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Models.RelicPools;
 using MegaCrit.Sts2.Core.Rooms;
@@ -70,7 +72,7 @@ public class UnicornRoyalCrestRelic : ModRelicTemplate
         Creature? dealer,
         CardModel? cardSource)
     {
-        if (!_isCounterattacking && IsProtectedTarget(target) && IsEnemyAttack(dealer, props) && amount > 0m)
+        if (!_isCounterattacking && IsProtectedTarget(target) && IsEnemyAttack(dealer, props))
         {
             _incomingAttacks[(target, dealer!)] = amount;
         }
@@ -78,7 +80,24 @@ public class UnicornRoyalCrestRelic : ModRelicTemplate
         return Task.CompletedTask;
     }
 
-    public override async Task AfterDamageReceived(
+    public override Task AfterDamageGiven(
+        PlayerChoiceContext choiceContext,
+        Creature? dealer,
+        DamageResult result,
+        ValueProp props,
+        Creature target,
+        CardModel? cardSource)
+    {
+        // Newer damage hooks report the receiver as the target, even on redirects.
+#if BS_BETA_1140
+        target = result.OriginalTarget ?? target;
+#endif
+        return WasAbsorbedByOsty(Owner, target, result)
+            ? Counterattack(choiceContext, target, result, props, dealer)
+            : Task.CompletedTask;
+    }
+
+    public override Task AfterDamageReceived(
         PlayerChoiceContext choiceContext,
         Creature target,
         DamageResult result,
@@ -86,16 +105,31 @@ public class UnicornRoyalCrestRelic : ModRelicTemplate
         Creature? dealer,
         CardModel? cardSource)
     {
-        if (_isCounterattacking
-            || !IsProtectedTarget(target)
-            || !IsEnemyAttack(dealer, props)
-            || !result.WasFullyBlocked)
+        if (result.WasFullyBlocked)
+        {
+            return Counterattack(choiceContext, target, result, props, dealer);
+        }
+
+        // The player's zero-damage result can precede Osty's redirected result.
+        if (result.UnblockedDamage > 0 && !_isCounterattacking && IsEnemyAttack(dealer, props))
+        {
+            _incomingAttacks.Remove((target, dealer!));
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private async Task Counterattack(PlayerChoiceContext choiceContext, Creature target,
+        DamageResult result, ValueProp props, Creature? dealer)
+    {
+        if (_isCounterattacking || !IsProtectedTarget(target) || !IsEnemyAttack(dealer, props))
         {
             return;
         }
 
-        decimal counterDamage = GetCounterDamage(target, dealer!, result);
-        _incomingAttacks.Remove((target, dealer!));
+        decimal counterDamage = _incomingAttacks.Remove((target, dealer!), out decimal incomingDamage)
+            ? incomingDamage
+            : result.TotalDamage;
         if (counterDamage <= 0m || dealer!.IsDead)
         {
             return;
@@ -127,15 +161,13 @@ public class UnicornRoyalCrestRelic : ModRelicTemplate
         return Task.CompletedTask;
     }
 
-    private decimal GetCounterDamage(Creature target, Creature dealer, DamageResult result)
-    {
-        if (_incomingAttacks.TryGetValue((target, dealer), out decimal incomingDamage))
-        {
-            return incomingDamage;
-        }
-
-        return result.TotalDamage;
-    }
+    internal static bool WasAbsorbedByOsty(Player owner, Creature target,
+        DamageResult result) =>
+        target == owner.Creature
+        && result.Receiver.Monster is Osty
+        && result.Receiver.PetOwner == owner
+        && result.UnblockedDamage > 0
+        && result.OverkillDamage == 0;
 
     private bool IsProtectedTarget(Creature target)
     {
