@@ -307,6 +307,7 @@ public sealed class SoulPhantomTests : IDisposable
         AccessTools.Field(typeof(Player), "<Creature>k__BackingField").SetValue(player, creature);
         AccessTools.Field(typeof(Player), "<PlayerCombatState>k__BackingField").SetValue(player, state);
         var deck = new CardPile(PileType.Deck);
+        AccessTools.Field(typeof(Player), "<Deck>k__BackingField").SetValue(player, deck);
         AccessTools.Field(typeof(Player), "_runPiles").SetValue(player, new[] { deck });
         foreach (string name in new[] { "Hand", "DrawPile", "DiscardPile", "ExhaustPile", "PlayPile" })
         {

@@ -161,7 +161,7 @@ public sealed class SharedVengeanceTests : IDisposable
         ref Task<AttackCommand> __result)
     {
         Assert.IsType<ThrowingPlayerChoiceContext>(choiceContext);
-        var target = (Creature)AccessTools.Field(typeof(AttackCommand), "_singleTarget").GetValue(__instance)!;
+        Creature target = Assert.IsType<Creature>(__instance.SingleTarget);
         decimal damage = (decimal)AccessTools.Field(typeof(AttackCommand), "_damagePerHit").GetValue(__instance)!;
         Attacks.Add((__instance.Attacker!, damage, target, Plays[__instance]));
         if (Attacks.Count == 1)
@@ -195,6 +195,8 @@ public sealed class SharedVengeanceTests : IDisposable
         var state = (PlayerCombatState)RuntimeHelpers.GetUninitializedObject(typeof(PlayerCombatState));
         AccessTools.Field(typeof(Player), "<PlayerCombatState>k__BackingField").SetValue(player, state);
         var pile = new CardPile(pileType);
+        AccessTools.Field(typeof(Player), "<Deck>k__BackingField").SetValue(player,
+            pileType == PileType.Deck ? pile : new CardPile(PileType.Deck));
         AccessTools.Field(typeof(PlayerCombatState), "_piles").SetValue(state,
             pile.IsCombatPile ? new[] { pile } : Array.Empty<CardPile>());
         AccessTools.Field(typeof(Player), "_runPiles").SetValue(player,

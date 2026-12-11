@@ -42,8 +42,12 @@ public sealed class PartnerGuardPower : ModPowerTemplate
     }
 
     public override decimal ModifyHpLostAfterOstyLate(Creature target, decimal amount, ValueProp props,
-        Creature? dealer, CardModel? cardSource) =>
-        // 0.114 calculates damage (including previews) before BeforeDamageReceived reserves the hit.
+        Creature? dealer, CardModel? cardSource
+#if STS2DIY_BETA_1150
+        , DamagePreviewTiming timing = DamagePreviewTiming.None
+#endif
+        ) =>
+        // The game calculates damage before BeforeDamageReceived reserves the hit.
         // Keep this query pure; only the actual damage notifications consume a charge.
         MatchesHit(target, props, dealer, cardSource)
             || (!_reserved && CanProtect(target, props, dealer)) ? 0m : amount;

@@ -51,8 +51,14 @@ public sealed class BuildConfigurationTests
         XElement deploy = Target(ReadProject(), "CopyMod");
         Assert.All(deploy.Elements("RemoveDir"), remove =>
             Assert.StartsWith("$(WorkshopUploadContentDir)", (string)remove.Attribute("Directories")!));
-        Assert.All(deploy.Elements("Delete"), delete =>
-            Assert.Equal("@(_UploadConfigFiles)", (string?)delete.Attribute("Files")));
+        string[] deletedFiles = deploy.Elements("Delete")
+            .SelectMany(task => ((string?)task.Attribute("Files") ?? "").Split(';')).ToArray();
+        Assert.Contains("@(_UploadConfigFiles)", deletedFiles);
+        Assert.All(deletedFiles.Where(file => file != "@(_UploadConfigFiles)"), file =>
+        {
+            Assert.StartsWith("$(WorkshopUploadContentDir)\\compat\\", file);
+            Assert.EndsWith("\\sts2diy.impl.dll", file);
+        });
         string patterns = (string)deploy.Descendants("_UploadConfigFiles").Single().Attribute("Include")!;
         Assert.Contains("**\\*.cfg", patterns);
         Assert.Contains("**\\*_config.json", patterns);

@@ -16,7 +16,7 @@ using STS2RitsuLib.Utils.Persistence;
 
 namespace Sts2Diy.Scripts.Powers;
 
-/// <summary>Tracks Doom applications and grants energy for every four applications.</summary>
+/// <summary>Retains the old Doom-to-Energy power for compatibility with existing runs.</summary>
 [RegisterPower]
 public sealed class CalamityRaimentPower : ModPowerTemplate
 {

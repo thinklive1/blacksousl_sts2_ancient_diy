@@ -2,7 +2,7 @@
 
 A standalone Slay the Spire 2 mod focused on Doom, self-inflicted Doom, and Osty. Changes to existing cards replace their effects rather than adding duplicate cards.
 
-The same Workshop package supports both the Steam default branch (`public`) and the public beta branch (`public-beta`). It automatically selects the implementation for game version `0.111.x`, `0.113.x`, or `0.114.x`.
+The same Workshop package supports both the Steam default branch (`public`) and the public beta branch (`public-beta`). It automatically selects the implementation for game version `0.111.x` or `0.115.x`.
 
 Soul Storm is reworked as a 1-Energy Rare Attack dealing 6 damage. For each Soul in the Exhaust Pile when played, generate a new Soul in the discard pile (random positions in the draw pile when upgraded). Existing exhausted Souls are not moved or cloned.
 
@@ -10,7 +10,7 @@ Devour Life is reworked as a 1-Energy Rare Power: before drawing each turn, ALL 
 
 ## Content
 
-- Reworks Shroud and Negative Pulse.
+- Reworks Negative Pulse.
 - Increases Doom applied by vanilla cards and their ongoing effects to 150% of the original amount. The applier receives one third of the unupgraded base amount as Doom. Stacked Countdown and Oblivion use the sum of their unupgraded base amounts, and Reaper Form still uses actual damage dealt. Round down.
 - Neurosurge, Death, and Underworld, including their ongoing powers, keep their vanilla Doom behavior: no amplification and no additional self-inflicted Doom.
 - Area cards apply this additional self-inflicted Doom once per play, not once per enemy. This additional Doom is not amplified again.
@@ -18,7 +18,7 @@ Devour Life is reworked as a 1-Energy Rare Power: before drawing each turn, ALL 
 - Together Unto Death costs 0 Energy, has Retain, and does not Exhaust. When upgraded, it also prevents death from Doom for the rest of the turn, without preventing damage or death from other sources.
 - Includes Chinese and English localization.
 
-Supports game versions 0.111.x, 0.113.x and 0.114.x, and requires STS2 RitsuLib 0.6.16 or later. The 0.111 implementation is compiled against the public API snapshot and still requires playtesting with a matching game installation. It does not require Black Souls Ancients. Some new artwork uses AI-generated assets; review drafts are not included in the release files.
+Supports game versions 0.111.x and 0.115.x, and requires STS2 RitsuLib 0.6.16 or later. The 0.111 implementation is compiled against the public API snapshot and still requires playtesting with a matching game installation. It does not require Black Souls Ancients. Some new artwork uses AI-generated assets; review drafts are not included in the release files.
 
 ## Build
 
@@ -34,15 +34,17 @@ Soul Phantom replaces Haunt in the normal card pool. It is a 1-Energy Uncommon P
 
 - `dotnet build`: builds the DLL and synchronizes it, the manifest, both READMEs, and any existing local PCK to the game's `mods/sts2diy` directory and this project's `upload/content`. It does not rebuild the PCK.
 - `dotnet build -t:ExportPck`: builds the DLL, exports a new PCK with headless Godot, and synchronizes both destinations. Use this after changing localization or artwork.
-- The root loader automatically selects a separate implementation for game 0.111, 0.113 or 0.114. All three share the same PCK, assets, and localization.
+- The root loader automatically selects a separate implementation for game 0.111 or 0.115. Both share the same PCK, assets, and localization.
 - Test builds and Godot's internal publish do not deploy intermediate assemblies. Player configuration, `docs`, and review art are excluded from the upload. Building never publishes to Steam Workshop.
 - PCK export has a 60-second timeout. A failed export does not proceed to copy its output. NuGet must be able to restore the runtime packs required by Godot's internal .NET publish.
 
-Shroud is a 1-Energy Uncommon Power: every 4 Doom applications grant 1 Energy, or 2 when upgraded. Its cost and trigger interval do not change on upgrade. Additional plays stack the Energy reward and share the same progress counter.
+Shroud uses its vanilla effect: applying Doom grants Block instead of Energy.
 
 Negative Pulse grants 7 (9) Block and applies 16 (22) Doom to all enemies and 3 Doom to yourself, upgraded or not. It does not apply Doom to allies or Osty. The self-inflicted Doom occurs once per play, regardless of enemy count.
 
-Endless Hatred: Osty deaths grant 50% (75%) multiplicative damage from the next turn. Deaths on consecutive turns build the multiplier; multiple deaths in one turn count separately. Normal copies progress through 1.5x, 2.25x, and 3.375x. A turn without a death resets the bonus to one stack next turn: 1.5x, or 1.75x when upgraded. Further deaths build from that stack. There is no bonus before the first death. Active and pending death counts are saved. Osty displays the original Rage icon; the cumulative percentage is displayed rounded down to a whole number, while the damage multiplier retains full precision. This marker is visual only and does not multiply damage again.
+Endless Hatred: Osty deaths grant 50% (100%) multiplicative damage from the next turn. Deaths on consecutive turns build the multiplier; multiple deaths in one turn count separately. Normal copies progress through 1.5x, 2.25x, and 3.375x; upgraded copies progress through 2x, 4x, and 8x. A turn without a death resets the bonus to one stack next turn. Further deaths build from that stack. There is no bonus before the first death. Active and pending death counts are saved. Osty displays the original Rage icon; the cumulative percentage is displayed rounded down to a whole number, while the damage multiplier retains full precision. This marker is visual only and does not multiply damage again.
+
+You and your Osty share your Vigor. The first qualifying attack from either of you gets the bonus on every hit, then spends Vigor once when the attack ends.
 
 Blood Oath is a 0-Energy Uncommon Skill: transform a card in your hand into Blood Feud, then gain 2 (3) Energy. The transformation lasts for this combat only. Blood Feud is a playable 0-Energy Curse with Ethereal and Exhaust. When Exhausted, it applies 9 Doom to all living creatures except Osty. Recovery debt from older saves can still be repaid after combat.
 

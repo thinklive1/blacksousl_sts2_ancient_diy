@@ -188,7 +188,7 @@ public sealed class NegativeEnergyInfusionTests : IDisposable
         ref Task<AttackCommand> __result)
     {
         Assert.IsType<ThrowingPlayerChoiceContext>(choiceContext);
-        var target = (Creature)AccessTools.Field(typeof(AttackCommand), "_singleTarget").GetValue(__instance)!;
+        Creature target = Assert.IsType<Creature>(__instance.SingleTarget);
         decimal damage = (decimal)AccessTools.Field(typeof(AttackCommand), "_damagePerHit").GetValue(__instance)!;
         int hits = (int)AccessTools.Field(typeof(AttackCommand), "_hitCount").GetValue(__instance)!;
         Attacks.Add((__instance.Attacker!, target, damage, hits, _play!));
@@ -216,6 +216,7 @@ public sealed class NegativeEnergyInfusionTests : IDisposable
         AccessTools.Field(typeof(Player), "<Creature>k__BackingField").SetValue(player, creature);
         AccessTools.Field(typeof(Creature), "<Player>k__BackingField").SetValue(creature, player);
         AccessTools.Field(typeof(Player), "_runPiles").SetValue(player, Array.Empty<CardPile>());
+        AccessTools.Field(typeof(Player), "<Deck>k__BackingField").SetValue(player, new CardPile(PileType.Deck));
         Creature osty = AddCreature(combat, CombatSide.Player);
         Creature enemy = AddCreature(combat, CombatSide.Enemy);
         Osties[player] = osty;

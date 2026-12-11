@@ -107,5 +107,5 @@ public sealed class BitterHatredCard : ModCardTemplate
     protected override Task OnPlay(PlayerChoiceContext context, CardPlay cardPlay) =>
         PowerCmd.Apply<BitterHatredPower>(context, Owner.Creature, DynamicVars["BitterHatredPower"].BaseValue, Owner.Creature, this);
 
-    protected override void OnUpgrade() => DynamicVars["BitterHatredPower"].UpgradeValueBy(25m);
+    protected override void OnUpgrade() => DynamicVars["BitterHatredPower"].UpgradeValueBy(50m);
 }

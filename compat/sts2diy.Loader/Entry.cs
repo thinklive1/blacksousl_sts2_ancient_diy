@@ -59,11 +59,10 @@ public static class Entry
         return (release.Version.Major, release.Version.Minor) switch
         {
             (0, 111) => "0.111.0",
-            (0, 113) => "0.113.0",
-            (0, 114) => "0.114.0",
+            (0, 115) => "0.115.0",
             _ => throw new NotSupportedException(
                 $"STS2 DIY has not been compiled for game {release.DisplayName}. " +
-                "This release supports game 0.111.x, 0.113.x and 0.114.x. Use a supported game branch until a compatible release is available.")
+                "This release supports game 0.111.x and 0.115.x. Use a supported game branch until a compatible release is available.")
         };
     }
 

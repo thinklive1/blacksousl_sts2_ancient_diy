@@ -16,52 +16,21 @@ namespace Sts2Diy.Tests;
 
 public sealed class CardAdjustmentTests
 {
-    [Fact]
-    public void ShroudIsUncommonWithoutChangingOtherCardsRarity()
-    {
-        MethodInfo prefix = PatchMethod("ShroudRarityPatch", "Prefix");
-        object?[] shroud = [RuntimeHelpers.GetUninitializedObject(typeof(Shroud)), CardRarity.Rare];
-        Assert.Equal(false, prefix.Invoke(null, shroud));
-        Assert.Equal(CardRarity.Uncommon, shroud[1]);
-
-        object?[] other = [RuntimeHelpers.GetUninitializedObject(typeof(NegativePulse)), CardRarity.Common];
-        Assert.Equal(true, prefix.Invoke(null, other));
-        Assert.Equal(CardRarity.Common, other[1]);
-    }
-
-    [Fact]
-    public void ShroudUpgradeIncreasesTheEnergyRewardWithoutChangingCostOrProgress()
-    {
-        DynamicVar original = new("Unrelated", 123m);
-        object?[] arguments = [new DynamicVar[] { original }];
-        PatchMethod("ShroudBaseValuesPatch", "Postfix").Invoke(null, arguments);
-        DynamicVar[] vars = ((IEnumerable<DynamicVar>)arguments[0]!).ToArray();
-        Assert.Same(original, vars[0]);
-        DynamicVar energy = Assert.Single(vars, v => v.Name == "RaimentEnergy");
-        Assert.Equal(1m, energy.BaseValue);
-        energy.UpgradeValueBy(1m);
-        Assert.Equal(2m, energy.BaseValue);
-
-        var upgrade = PatchProcessor.GetOriginalInstructions(PatchMethod("ShroudUpgradePatch", "Prefix"));
-        Assert.Contains(upgrade, i => Equals(i.operand, "RaimentEnergy"));
-        Assert.Single(upgrade, i => i.operand is MethodInfo m && m.Name == nameof(DynamicVar.UpgradeValueBy));
-        Assert.DoesNotContain(upgrade, i => i.operand is MethodInfo m && m.Name == "get_EnergyCost");
-        var play = PatchProcessor.GetOriginalInstructions(PatchMethod("ShroudPlayPatch", "Prefix"));
-        Assert.Contains(play, i => Equals(i.operand, "RaimentEnergy"));
-        Assert.Contains(play, i => i.operand is MethodInfo m && m.Name == "get_BaseValue");
-    }
-
     [Theory]
     [InlineData("zhs")]
     [InlineData("eng")]
-    public void ShroudDescriptionPreviewsTheUpgradeableEnergyReward(string language)
+    public void ShroudUsesVanillaGameplayAndLocalization(string language)
     {
+        Assert.DoesNotContain(typeof(VanillaCardPatches).GetNestedTypes(BindingFlags.NonPublic),
+            type => type.Name.StartsWith(nameof(Shroud), StringComparison.Ordinal));
+
         DirectoryInfo? root = new(AppContext.BaseDirectory);
         while (root != null && !File.Exists(Path.Combine(root.FullName, "sts2diy.csproj"))) root = root.Parent;
         Assert.NotNull(root);
         using JsonDocument json = JsonDocument.Parse(File.ReadAllText(Path.Combine(root.FullName,
             "sts2diy", "localization", language, "cards.json")));
-        Assert.Contains("{RaimentEnergy:diff()}", json.RootElement.GetProperty("SHROUD.description").GetString());
+        Assert.DoesNotContain(json.RootElement.EnumerateObject(),
+            entry => entry.Name.StartsWith("SHROUD.", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -8,7 +8,6 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Cards;
 using MegaCrit.Sts2.Core.Models.Powers;
-using Sts2Diy.Scripts.Powers;
 
 namespace Sts2Diy.Scripts.Patches;
 
@@ -18,51 +17,6 @@ namespace Sts2Diy.Scripts.Patches;
 /// </summary>
 public static class VanillaCardPatches
 {
-    /// <summary>Reworks the vanilla Shroud card into Calamity Raiment.</summary>
-    [HarmonyPatch(typeof(CardModel), "get_Rarity")]
-    private static class ShroudRarityPatch
-    {
-        private static bool Prefix(CardModel __instance, ref CardRarity __result)
-        {
-            if (__instance is not Shroud)
-            {
-                return true;
-            }
-
-            __result = CardRarity.Uncommon;
-            return false;
-        }
-    }
-
-    [HarmonyPatch(typeof(Shroud), "get_CanonicalVars")]
-    private static class ShroudBaseValuesPatch
-    {
-        private static void Postfix(ref IEnumerable<DynamicVar> __result) =>
-            __result = __result.Append(new DynamicVar("RaimentEnergy", 1m)).ToArray();
-    }
-
-    [HarmonyPatch(typeof(Shroud), "OnPlay")]
-    private static class ShroudPlayPatch
-    {
-        private static bool Prefix(Shroud __instance, PlayerChoiceContext choiceContext, CardPlay cardPlay, ref Task __result)
-        {
-            __result = PowerCmd.Apply<CalamityRaimentPower>(choiceContext, __instance.Owner.Creature,
-                __instance.DynamicVars["RaimentEnergy"].BaseValue, __instance.Owner.Creature, __instance);
-            return false;
-        }
-    }
-
-    [HarmonyPatch(typeof(Shroud), "OnUpgrade")]
-    private static class ShroudUpgradePatch
-    {
-        private static bool Prefix(Shroud __instance)
-        {
-            // Keep the 1 Energy cost and upgrade only the energy gained per trigger.
-            __instance.DynamicVars["RaimentEnergy"].UpgradeValueBy(1m);
-            return false;
-        }
-    }
-
     /// <summary>Changes Negative Pulse values while retaining the vanilla card identity.</summary>
     [HarmonyPatch(typeof(NegativePulse), "get_CanonicalVars")]
     private static class NegativePulseBaseValuesPatch

@@ -110,7 +110,7 @@ public sealed class BitterHatredRageTests : IDisposable
 
     [Theory]
     [InlineData(50, 1.5, 2.25, 3.375)]
-    [InlineData(75, 1.75, 3.0625, 5.359375)]
+    [InlineData(100, 2.0, 4.0, 8.0)]
     public async Task ConsecutiveDeathsMultiplyAndADeathlessTurnResetsToOneStack(
         int bonus, double first, double second, double third)
     {

@@ -125,6 +125,7 @@ public sealed class BlightStrikeTests : IDisposable
         AccessTools.Field(typeof(Creature), "<Player>k__BackingField").SetValue(creature, player);
         AccessTools.Field(typeof(Player), "<Creature>k__BackingField").SetValue(player, creature);
         AccessTools.Field(typeof(Player), "_runPiles").SetValue(player, Array.Empty<CardPile>());
+        AccessTools.Field(typeof(Player), "<Deck>k__BackingField").SetValue(player, new CardPile(PileType.Deck));
         AccessTools.Field(typeof(PowerModel), "_amount").SetValue(doom, doomAmount);
         AccessTools.Field(typeof(Creature), "_powers").SetValue(creature, new List<PowerModel> { doom });
         creature.CombatState = (CombatState)RuntimeHelpers.GetUninitializedObject(typeof(CombatState));
